@@ -291,7 +291,7 @@ Kedua file koneksi aplikasi membaca variable berikut:
 - `DB_USER`
 - `DB_PASSWORD`
 
-`project/setting/koneksi.php` menyediakan koneksi MySQLi yang dipakai mayoritas halaman. `project/setting/db.php` menyediakan helper class PDO yang masih digunakan sebagai include pada sebagian halaman/form lama.
+`project/setting/koneksi.php` menyediakan koneksi MySQLi yang dipakai mayoritas halaman. `project/setting/db.php` menyediakan helper class PDO; beberapa halaman/form lama meng-include file tersebut, tetapi mayoritas query yang ditinjau tetap menggunakan MySQLi.
 
 Untuk aplikasi baru atau pengembangan lanjutan, gunakan satu jalur konfigurasi dan satu pola akses database secara konsisten. Jangan menaruh kredensial database ke source control.
 
