@@ -1,6 +1,6 @@
 # SIMAMPAR-BB
 
-Aplikasi web manajemen inventaris dan aset untuk **Perumda Pasar Bauntung Batuah**. Aplikasi menyediakan pengelolaan data barang dan aset tetap, master inventaris, pengajuan dari pengguna, pemeliharaan, riwayat aktivitas, notifikasi, serta laporan yang dapat dicetak melalui browser.
+Aplikasi web untuk **Sistem Informasi Manajemen Aset, Maintenance, dan Pemusnahan Aset Rusak** di Perumda Pasar Bauntung Batuah. Source yang ditinjau menyediakan pengelolaan inventaris dan aset tetap, pengajuan pengguna, pemeliharaan, riwayat aktivitas, notifikasi, serta laporan yang dapat dicetak melalui browser.
 
 > Source aplikasi berada di direktori `project/`. Konfigurasi Docker dan dokumentasi pengembangan berada di root repository.
 
@@ -34,6 +34,8 @@ SIMAMPAR-BB adalah aplikasi PHP native yang berfokus pada pencatatan inventaris 
 - Pelaporan inventaris dan aktivitas.
 
 Aplikasi menggunakan dua level akun utama: `admin` dan `user`.
+
+Deskripsi repository mencantumkan pemusnahan aset rusak sebagai bagian dari cakupan proyek. Namun, pada navigasi utama dan halaman operasional yang ditinjau, belum terlihat modul/alur pemusnahan aset yang berdiri sendiri. Karena itu, daftar fitur di README ini membatasi diri pada kemampuan yang dapat diverifikasi dari source saat ini.
 
 ## Fitur dan hak akses
 
