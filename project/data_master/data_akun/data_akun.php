@@ -76,6 +76,7 @@ if (!isset($_SESSION['id_user']) && $_SESSION['id_user'] == false) {
                                                     <th>No Telepon</th>
                                                     <th>Lokasi</th>
                                                     <th>Level</th>
+                                                    <th>Peran Approval</th>
                                                     <th>Keterangan</th>
                                                     <th>Aksi</th>
                                                 </tr>
@@ -99,6 +100,7 @@ if (!isset($_SESSION['id_user']) && $_SESSION['id_user'] == false) {
                                                         <td><?php echo $row['no_telpon'] ?></td>
                                                         <td><?php echo $row['nama_lokasi'] ?></td>
                                                         <td><?php echo $row['level'] ?></td>
+                                                        <td><?php echo !empty($row['peran_approval']) ? strtoupper(htmlspecialchars($row['peran_approval'], ENT_QUOTES, 'UTF-8')) : '-'; ?></td>
                                                         <td><?php echo $row['keterangan'] ?></td>
                                                         <?php
                                                         echo "

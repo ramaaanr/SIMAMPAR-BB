@@ -19,6 +19,7 @@ if (isset($_POST['tambah'])) {
     $no_telpon = $_POST['no_telpon'];
     $id_lokasi = $_POST['id_lokasi'];
     $level = $_POST['level'];
+    $peran_approval = in_array($_POST['peran_approval'] ?? '', ['l1', 'l2'], true) ? $_POST['peran_approval'] : null;
     $keterangan = $_POST['keterangan'];
 
     // Ambil nama lokasi
@@ -28,8 +29,8 @@ if (isset($_POST['tambah'])) {
 
 
     // Gunakan prepared statement untuk menghindari SQL injection
-    $stmt = $konek->prepare("INSERT INTO user (username, nama, password, email, alamat, no_telpon, id_lokasi, level, keterangan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-    $stmt->bind_param("sssssssss", $username, $nama, $password, $email, $alamat, $no_telpon, $id_lokasi, $level, $keterangan);
+    $stmt = $konek->prepare("INSERT INTO user (username, nama, password, email, alamat, no_telpon, id_lokasi, level, peran_approval, keterangan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    $stmt->bind_param("ssssssssss", $username, $nama, $password, $email, $alamat, $no_telpon, $id_lokasi, $level, $peran_approval, $keterangan);
     
     // Eksekusi statement
     if ($stmt->execute()) {
@@ -209,6 +210,17 @@ if (isset($_POST['tambah'])) {
                                                     <option value="">- Pilih Level User -</option>
                                                     <option value="admin">Admin</option>
                                                     <option value="user">User</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row">
+                                            <label for="peran_approval" class="col-sm-2 col-form-label">Peran Approval</label>
+                                            <div class="col-sm-10">
+                                                <select id="peran_approval" name="peran_approval" class="form-control" style="width:220px">
+                                                    <option value="">- Tidak Ada -</option>
+                                                    <option value="l1">Approver L1 (Tingkat 1)</option>
+                                                    <option value="l2">Approver L2 (Tingkat 2)</option>
                                                 </select>
                                             </div>
                                         </div>

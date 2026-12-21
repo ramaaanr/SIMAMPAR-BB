@@ -8,10 +8,20 @@ if (!isset($_SESSION['id_user']) && $_SESSION['id_user'] == false) {
     header("location:../../login/halaman_login.php");
 }
 
-$id = $_GET['id'];
-$find = "SELECT * FROM barang WHERE id = $id";
-$result = mysqli_query($konek, $find);
-$row = mysqli_fetch_assoc($result);
+$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+$stmtFind = $konek->prepare("SELECT * FROM barang WHERE id = ? AND deleted_at IS NULL LIMIT 1");
+$stmtFind->bind_param("i", $id);
+$stmtFind->execute();
+$row = $stmtFind->get_result()->fetch_assoc();
+
+if (!$row) {
+    echo "<script>alert('Data barang tidak ditemukan atau sudah dihapus.'); window.location='data_barang.php';</script>";
+    exit();
+}
+if ($row['status_barang'] === 'Dimusnahkan') {
+    echo "<script>alert('Barang berstatus Dimusnahkan terkunci dan tidak dapat diedit.'); window.location='data_barang.php';</script>";
+    exit();
+}
 
 if (isset($_POST['update'])) {
     $id_inventaris = $_POST['nama_inventaris'];

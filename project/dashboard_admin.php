@@ -142,6 +142,7 @@ $sesi = $_SESSION['username'];
                 <a class="collapse-item <?= isCollapseItemActive('aset_tetap.php') ?>" href="data_master/data_aset/aset_tetap.php">Aset Tetap</a>
                 <a class="collapse-item <?= isCollapseItemActive('aset_berjalan.php') ?>" href="data_master/data_aset/aset_berjalan.php">Aset Berjalan</a>
                 <a class="collapse-item <?= isCollapseItemActive('perbaikan_aset.php') ?>" href="data_master/data_aset/perbaikan_aset.php">Perbaikan Aset</a>
+                <a class="collapse-item <?= isCollapseItemActive('pemusnahan.php') ?>" href="data_master/pemusnahan/pemusnahan.php">Pemusnahan Aset</a>
             </div>
         </div>
     </li>

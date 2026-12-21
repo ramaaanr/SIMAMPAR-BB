@@ -13,12 +13,23 @@ if (!isset($_SESSION['id_user']) && $_SESSION['id_user'] == false) {
 
 // Simpan data perbaikan
 if (isset($_POST['tambah'])) {
+    $id_barang = isset($_POST['id_barang']) ? (int) $_POST['id_barang'] : 0;
     $id_inventaris = $_POST['nama_inventaris']; // Mengambil ID inventaris
     $jenis_perbaikan = $_POST['jenis_perbaikan'];
     $biaya = $_POST['biaya'];
     $tgl_mulai = $_POST['tgl_mulai'];
     $tgl_selesai = $_POST['tgl_selesai'];
     $keterangan = $_POST['keterangan'];
+
+    $stmtBrg = $konek->prepare("SELECT id, id_inventaris, no_register, status_barang, deleted_at FROM barang WHERE id = ? LIMIT 1");
+    $stmtBrg->bind_param("i", $id_barang);
+    $stmtBrg->execute();
+    $brgData = $stmtBrg->get_result()->fetch_assoc();
+    if (!$brgData || $brgData['deleted_at'] !== null || $brgData['status_barang'] === 'Dimusnahkan') {
+        echo "<script>alert('Unit barang tidak valid atau sudah dimusnahkan.'); window.location='tambah_perbaikan_aset.php';</script>";
+        exit();
+    }
+    $id_inventaris = $brgData['id_inventaris'];
 
 // Hitung jumlah data perbaikan dari inventaris yang sama
 $q = mysqli_query($konek, "SELECT COUNT(*) as total FROM perbaikan_aset WHERE id_inventaris = '$id_inventaris'");
@@ -28,10 +39,10 @@ $data = mysqli_fetch_assoc($q);
 $urutan = $data['total'] + 1;
 $no_register = str_pad($urutan, 4, '0', STR_PAD_LEFT);
 
-    $query = "INSERT INTO perbaikan_aset (id_inventaris, no_register, jenis_perbaikan, biaya, tgl_mulai, tgl_selesai, keterangan)
-    VALUES ('$id_inventaris', '$no_register', '$jenis_perbaikan', '$biaya', '$tgl_mulai', '$tgl_selesai', '$keterangan')";
+    $stmtIns = $konek->prepare("INSERT INTO perbaikan_aset (id_barang, id_inventaris, no_register, jenis_perbaikan, biaya, tgl_mulai, tgl_selesai, keterangan) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+    $stmtIns->bind_param("iississs", $id_barang, $id_inventaris, $no_register, $jenis_perbaikan, $biaya, $tgl_mulai, $tgl_selesai, $keterangan);
 
-    if (mysqli_query($konek, $query)) {
+    if ($stmtIns->execute()) {
     // Catat aktivitas setelah berhasil tambah
     $nama_barang_log = mysqli_fetch_array(mysqli_query($konek, "SELECT nama_inventaris FROM inventaris WHERE id = '$id_inventaris'"))['nama_inventaris'];
 
@@ -101,6 +112,21 @@ $no_register = str_pad($urutan, 4, '0', STR_PAD_LEFT);
                                                 $query_inventaris = mysqli_query($konek, "SELECT id, nama_inventaris FROM inventaris WHERE kategori IN (2, 3)");
                                                 while ($data_inventaris = mysqli_fetch_array($query_inventaris)) {
                                                     echo "<option value='$data_inventaris[id]'>$data_inventaris[nama_inventaris]</option>";
+                                                }
+                                                ?>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label for="id_barang" class="form-label">Unit Barang</label>
+                                        <div class="col-sm-7">
+                                            <select id="id_barang" name="id_barang" class="form-control" style="width:350px" required>
+                                                <option value="">- Pilih Unit Barang -</option>
+                                                <?php
+                                                $qUnit = mysqli_query($konek, "SELECT b.id, b.no_register, b.merk, i.nama_inventaris FROM barang b JOIN inventaris i ON b.id_inventaris = i.id WHERE b.deleted_at IS NULL AND b.status_barang != 'Dimusnahkan' ORDER BY i.nama_inventaris ASC, b.no_register ASC");
+                                                while ($u = mysqli_fetch_assoc($qUnit)) {
+                                                    echo '<option value="' . (int) $u['id'] . '">' . htmlspecialchars($u['nama_inventaris'] . ' - Reg ' . $u['no_register'] . ' (' . $u['merk'] . ')', ENT_QUOTES, 'UTF-8') . '</option>';
                                                 }
                                                 ?>
                                             </select>

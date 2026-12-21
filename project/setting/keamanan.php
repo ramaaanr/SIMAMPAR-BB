@@ -1,0 +1,109 @@
+<?php
+/**
+ * Helper keamanan bersama: sesi, role, CSRF, sanitasi output, dan validasi upload foto.
+ */
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+function e($value): string
+{
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+}
+
+function requireLogin(string $redirectUrl = '../../login/login.php'): void
+{
+    if (!isset($_SESSION['id_user']) || empty($_SESSION['level'])) {
+        header('Location: ' . $redirectUrl);
+        exit();
+    }
+}
+
+function requireRole(array $allowedLevels, string $redirectUrl = '../../login/login.php'): void
+{
+    requireLogin($redirectUrl);
+    if (!in_array($_SESSION['level'], $allowedLevels, true)) {
+        http_response_code(403);
+        die('Akses ditolak: Anda tidak memiliki izin untuk mengakses halaman ini.');
+    }
+}
+
+function requirePost(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        die('Metode tidak diizinkan. Gunakan POST.');
+    }
+}
+
+function csrfToken(): string
+{
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function csrfField(): string
+{
+    return '<input type="hidden" name="csrf_token" value="' . e(csrfToken()) . '">';
+}
+
+function verifyCsrf(): void
+{
+    $token = $_POST['csrf_token'] ?? '';
+    if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string) $token)) {
+        http_response_code(403);
+        die('Token CSRF tidak valid. Silakan muat ulang halaman dan coba lagi.');
+    }
+}
+
+function getUserPeranApproval(mysqli $konek, int $idUser): ?string
+{
+    $stmt = $konek->prepare('SELECT peran_approval FROM user WHERE id = ? LIMIT 1');
+    $stmt->bind_param('i', $idUser);
+    $stmt->execute();
+    $res = $stmt->get_result()->fetch_assoc();
+    return $res['peran_approval'] ?? null;
+}
+
+/**
+ * Validasi dan simpan upload foto (JPG/PNG, cek MIME via finfo, maks 2 MB, nama acak).
+ * Mengembalikan array ['ok' => bool, 'path' => string|null, 'error' => string|null].
+ */
+function uploadFotoAman(array $file, string $targetDir, string $relativePrefix): array
+{
+    if (!isset($file['error']) || $file['error'] !== UPLOAD_ERR_OK) {
+        return ['ok' => false, 'path' => null, 'error' => 'Gagal mengunggah file foto.'];
+    }
+
+    $maxBytes = defined('MAX_FOTO_BYTES') ? MAX_FOTO_BYTES : (2 * 1024 * 1024);
+    if ($file['size'] <= 0 || $file['size'] > $maxBytes) {
+        return ['ok' => false, 'path' => null, 'error' => 'Ukuran foto maksimal 2 MB.'];
+    }
+
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime = $finfo->file($file['tmp_name']);
+    $allowedMimes = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+    ];
+
+    if (!isset($allowedMimes[$mime])) {
+        return ['ok' => false, 'path' => null, 'error' => 'Format foto harus JPG atau PNG.'];
+    }
+
+    if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true)) {
+        return ['ok' => false, 'path' => null, 'error' => 'Gagal membuat direktori penyimpanan foto.'];
+    }
+
+    $filename = bin2hex(random_bytes(16)) . '.' . $allowedMimes[$mime];
+    $destPath = rtrim($targetDir, '/') . '/' . $filename;
+
+    if (!move_uploaded_file($file['tmp_name'], $destPath)) {
+        return ['ok' => false, 'path' => null, 'error' => 'Gagal menyimpan file foto ke server.'];
+    }
+
+    return ['ok' => true, 'path' => rtrim($relativePrefix, '/') . '/' . $filename, 'error' => null];
+}

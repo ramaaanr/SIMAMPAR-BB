@@ -11,9 +11,9 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 3306
-      DB_NAME: ${DB_NAME:-magang-semester7}
-      DB_USER: ${DB_USER:-simampar}
-      DB_PASSWORD: ${DB_PASSWORD:-simampar_local_password}
+      DB_NAME: magang-semester7
+      DB_USER: simampar
+      DB_PASSWORD: simampar
       TZ: Asia/Jakarta
     depends_on:
       db:
@@ -24,16 +24,18 @@ services:
 
   db:
     image: mariadb:10.4.32
+    ports:
+      - "3306:3306"
     restart: unless-stopped
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_general_ci
       - --default-time-zone=+07:00
     environment:
-      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-local_root_password}
-      MARIADB_DATABASE: ${DB_NAME:-magang-semester7}
-      MARIADB_USER: ${DB_USER:-simampar}
-      MARIADB_PASSWORD: ${DB_PASSWORD:-simampar_local_password}
+      MARIADB_ROOT_PASSWORD: simampar
+      MARIADB_DATABASE: magang-semester7
+      MARIADB_USER: simampar
+      MARIADB_PASSWORD: simampar
       TZ: Asia/Jakarta
     volumes:
       - db_data:/var/lib/mysql

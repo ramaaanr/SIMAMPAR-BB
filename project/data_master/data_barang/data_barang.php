@@ -105,11 +105,13 @@ if (!isset($_SESSION['id_user']) && $_SESSION['id_user'] == false) {
                                             <tbody>
                                                 <?php
                                                 include '../../setting/koneksi.php';
+                                                include_once '../../setting/keamanan.php';
                                                 // Mengambil semua data dari tabel barang dan inventaris menggunakan JOIN
                                                 $query_barang = mysqli_query($konek, 
                                                 " SELECT * FROM barang
                                                 INNER JOIN inventaris ON barang.id_inventaris = inventaris.id
                                                 INNER JOIN lokasi ON barang.id_lokasi = lokasi.id
+                                                WHERE barang.deleted_at IS NULL
                                                 ORDER BY barang.created_at DESC
                                                 ");
                                                 $no = 1;
@@ -138,15 +140,22 @@ if (!isset($_SESSION['id_user']) && $_SESSION['id_user'] == false) {
                                                                 <p>(Gambar Tidak Ada)</p>
                                                             <?php endif; ?>
                                                         </td>
-                                                        <?php 
-                                                            echo "<td>";
-                                                                echo "<div class='btn-row'>
-                                                                    <div class='btn-group'>
-                                                                        <a href='edit_data.php?id=$row[0]' class='btn btn-warning btn-sm mr-2'><i class='fa fa fa-pen'></i> Edit</a>
-                                                                        <a href='hapus_data.php?id=$row[0]' class='btn btn-danger btn-sm mr-2 alert_hapus'> <i class='fa fa fa-trash'></i> Hapus</a>";
-                                                                echo "</div>
+                                                        <td>
+                                                            <?php if ($row['status_barang'] === 'Dimusnahkan'): ?>
+                                                                <span class="badge badge-dark">Terkunci (Dimusnahkan)</span>
+                                                            <?php else: ?>
+                                                                <div class="btn-row">
+                                                                    <div class="btn-group">
+                                                                        <a href="edit_data.php?id=<?php echo (int) $row[0]; ?>" class="btn btn-warning btn-sm mr-2"><i class="fa fa-pen"></i> Edit</a>
+                                                                        <form method="POST" action="hapus_data.php" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus data barang ini?');">
+                                                                            <?php echo csrfField(); ?>
+                                                                            <input type="hidden" name="id" value="<?php echo (int) $row[0]; ?>">
+                                                                            <button type="submit" class="btn btn-danger btn-sm mr-2"><i class="fa fa-trash"></i> Hapus</button>
+                                                                        </form>
                                                                     </div>
-                                                        </td>"; ?>
+                                                                </div>
+                                                            <?php endif; ?>
+                                                        </td>
                                                     </tr>
                                                 <?php
                                                 }

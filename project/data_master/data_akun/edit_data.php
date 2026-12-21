@@ -24,6 +24,7 @@ if (isset($_POST['edit'])) {
     $no_telpon = $_POST['no_telpon'];
     $id_lokasi = $_POST['id_lokasi'];
     $level = $_POST['level'];
+    $peran_approval = in_array($_POST['peran_approval'] ?? '', ['l1', 'l2'], true) ? $_POST['peran_approval'] : null;
     $keterangan = $_POST['keterangan'];
 
     // Simpan data lama
@@ -39,7 +40,8 @@ if (isset($_POST['edit'])) {
 
     
     // Update query
-    $sql = "UPDATE user SET username = '$username', nama = '$nama', password = '$password', email = '$email', alamat = '$alamat', no_telpon = '$no_telpon', id_lokasi = '$id_lokasi', level = '$level', keterangan = '$keterangan' WHERE id = '$id'";
+    $peran_sql = $peran_approval === null ? "NULL" : "'" . mysqli_real_escape_string($konek, $peran_approval) . "'";
+    $sql = "UPDATE user SET username = '$username', nama = '$nama', password = '$password', email = '$email', alamat = '$alamat', no_telpon = '$no_telpon', id_lokasi = '$id_lokasi', level = '$level', peran_approval = $peran_sql, keterangan = '$keterangan' WHERE id = '$id'";
     mysqli_query($konek, $sql);
 
     // Catat aktivitas
@@ -188,6 +190,17 @@ if (isset($_POST['edit'])) {
                                                     <option value="" <?php echo ($data['level'] == '') ? 'selected' : ''; ?>>- Pilih Level User -</option>
                                                     <option value="admin" <?php echo ($data['level'] == 'admin') ? 'selected' : ''; ?>>Admin</option>
                                                     <option value="user" <?php echo ($data['level'] == 'user') ? 'selected' : ''; ?>>User</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row">
+                                            <label for="peran_approval" class="col-sm-2 col-form-label">Peran Approval</label>
+                                            <div class="col-sm-10">
+                                                <select id="peran_approval" name="peran_approval" class="form-control" style="width:220px">
+                                                    <option value="" <?php echo empty($data['peran_approval']) ? 'selected' : ''; ?>>- Tidak Ada -</option>
+                                                    <option value="l1" <?php echo (($data['peran_approval'] ?? '') === 'l1') ? 'selected' : ''; ?>>Approver L1 (Tingkat 1)</option>
+                                                    <option value="l2" <?php echo (($data['peran_approval'] ?? '') === 'l2') ? 'selected' : ''; ?>>Approver L2 (Tingkat 2)</option>
                                                 </select>
                                             </div>
                                         </div>
