@@ -63,6 +63,10 @@ try {
     $stmtBrg->bind_param('i', $row['id_barang']);
     $stmtBrg->execute();
 
+    $stmtNonaktifJadwal = $konek->prepare("UPDATE jadwal_maintenance SET aktif = 0 WHERE id_barang = ?");
+    $stmtNonaktifJadwal->bind_param('i', $row['id_barang']);
+    $stmtNonaktifJadwal->execute();
+
     $ketBukti = 'Foto bukti pelaksanaan pemusnahan';
     $stmtFoto = $konek->prepare("INSERT INTO pemusnahan_foto (id_pemusnahan, path, keterangan) VALUES (?, ?, ?)");
     $stmtFoto->bind_param('iss', $idPemusnahan, $uploadRes['path'], $ketBukti);

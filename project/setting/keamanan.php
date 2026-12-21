@@ -93,6 +93,63 @@ function kirimNotifikasi(mysqli $konek, int $userId, string $pesan): bool
 }
 
 /**
+ * Menghasilkan reminder H-7, H-1, dan terlambat untuk jadwal maintenance aktif
+ * saat dashboard dibuka, dengan deduplikasi lewat tabel reminder_log.
+ */
+function prosesReminderMaintenance(mysqli $konek, int $userId): void
+{
+    try {
+        $sql = "
+            SELECT j.id, j.nama_kegiatan, j.tanggal_berikutnya,
+                   DATEDIFF(j.tanggal_berikutnya, CURDATE()) AS sisa_hari,
+                   b.no_register, i.nama_inventaris
+            FROM jadwal_maintenance j
+            JOIN barang b ON j.id_barang = b.id
+            JOIN inventaris i ON b.id_inventaris = i.id
+            WHERE j.aktif = 1
+              AND b.deleted_at IS NULL
+              AND b.status_barang != 'Dimusnahkan'
+              AND DATEDIFF(j.tanggal_berikutnya, CURDATE()) <= 7
+        ";
+        $res = $konek->query($sql);
+        if (!$res) {
+            return;
+        }
+
+        $stmtLog = $konek->prepare("INSERT IGNORE INTO reminder_log (id_jadwal, tanggal_jadwal, jenis, user_id) VALUES (?, ?, ?, ?)");
+        if (!$stmtLog) {
+            return;
+        }
+
+        while ($row = $res->fetch_assoc()) {
+            $sisa = (int) $row['sisa_hari'];
+            if ($sisa <= 0) {
+                $jenis = 'terlambat';
+                $label = $sisa === 0 ? 'jatuh tempo hari ini' : 'terlambat ' . abs($sisa) . ' hari';
+            } elseif ($sisa === 1) {
+                $jenis = 'h1';
+                $label = 'H-1 (besok)';
+            } else {
+                $jenis = 'h7';
+                $label = "H-$sisa";
+            }
+
+            $idJadwal = (int) $row['id'];
+            $tglJadwal = $row['tanggal_berikutnya'];
+            $stmtLog->bind_param('issi', $idJadwal, $tglJadwal, $jenis, $userId);
+            $stmtLog->execute();
+
+            if ($stmtLog->affected_rows === 1) {
+                $pesan = "Reminder Maintenance ($label): {$row['nama_kegiatan']} untuk {$row['nama_inventaris']} (Reg {$row['no_register']}) jadwal {$tglJadwal}.";
+                kirimNotifikasi($konek, $userId, $pesan);
+            }
+        }
+    } catch (Throwable $e) {
+        // Jangan gagalkan render dashboard jika reminder error
+    }
+}
+
+/**
  * Validasi dan simpan upload foto (JPG/PNG, cek MIME via finfo, maks 2 MB, nama acak).
  * Mengembalikan array ['ok' => bool, 'path' => string|null, 'error' => string|null].
  */

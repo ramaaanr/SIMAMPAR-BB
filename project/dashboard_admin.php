@@ -1,6 +1,7 @@
 <?php
 session_start();
 include 'setting/koneksi.php';
+include_once 'setting/keamanan.php';
 
 function isActive($pageName) {
     return basename($_SERVER['PHP_SELF']) === $pageName ? 'active' : '';
@@ -25,6 +26,7 @@ header("Expires: 0"); // Proxies.
 
 
 $sesi = $_SESSION['username'];
+prosesReminderMaintenance($konek, (int) $_SESSION['id_user']);
 ?>
 
 
@@ -143,6 +145,8 @@ $sesi = $_SESSION['username'];
                 <a class="collapse-item <?= isCollapseItemActive('aset_berjalan.php') ?>" href="data_master/data_aset/aset_berjalan.php">Aset Berjalan</a>
                 <a class="collapse-item <?= isCollapseItemActive('perbaikan_aset.php') ?>" href="data_master/data_aset/perbaikan_aset.php">Perbaikan Aset</a>
                 <a class="collapse-item <?= isCollapseItemActive('pemusnahan.php') ?>" href="data_master/pemusnahan/pemusnahan.php">Pemusnahan Aset</a>
+                <a class="collapse-item <?= isCollapseItemActive('jadwal.php') ?>" href="data_master/maintenance/jadwal.php">Maintenance Berkala</a>
+                <a class="collapse-item <?= isCollapseItemActive('kpi.php') ?>" href="data_master/maintenance/kpi.php">KPI Maintenance</a>
             </div>
         </div>
     </li>
@@ -250,6 +254,7 @@ $sesi = $_SESSION['username'];
 
                     <?php
                         include 'setting/koneksi.php';
+include_once 'setting/keamanan.php';
                     // Ambil data aset yang sisa umur kurang dari atau sama dengan 10 hari
                             $notif_query = mysqli_query($konek, "
                                 SELECT b.*, i.nama_inventaris, b.no_register 
@@ -496,7 +501,8 @@ $sesi = $_SESSION['username'];
 
                 <tbody>
                     <?php
-                    include 'setting/koneksi.php'; // Pastikan path ke koneksi benar
+                    include 'setting/koneksi.php';
+include_once 'setting/keamanan.php'; // Pastikan path ke koneksi benar
 
                     // Ambil semua aktivitas dari tabel aktivitas tanpa filter level
                     $query = mysqli_query($konek, "SELECT * FROM aktivitas ORDER BY waktu DESC");

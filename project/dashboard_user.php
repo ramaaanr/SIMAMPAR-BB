@@ -1,6 +1,7 @@
 <?php
 session_start();
 include 'setting/koneksi.php';
+include_once 'setting/keamanan.php';
 
 function isActive($pageName) {
     return basename($_SERVER['PHP_SELF']) === $pageName ? 'active' : '';
@@ -18,6 +19,7 @@ if (!isset($_SESSION['id_user']) || $_SESSION['level'] != 'user') {
     header("Location:login/halaman_login.php");
     exit();
 }
+prosesReminderMaintenance($konek, (int) $_SESSION['id_user']);
 
 // Tambahkan header untuk mencegah caching
 header("Cache-Control: no-cache, no-store, must-revalidate"); // HTTP 1.1.

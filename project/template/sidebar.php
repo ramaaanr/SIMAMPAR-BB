@@ -9,7 +9,7 @@ function isActive($pageName) {
 $currentPage = basename($_SERVER['PHP_SELF']);
 
 // Untuk collapse menu
-$isAset = in_array($currentPage, ['aset_tetap.php', 'aset_berjalan.php', 'perbaikan_aset.php', 'pemusnahan.php', 'ajukan.php', 'detail.php', 'laporan_pemusnahan.php']);
+$isAset = in_array($currentPage, ['aset_tetap.php', 'aset_berjalan.php', 'perbaikan_aset.php', 'pemusnahan.php', 'ajukan.php', 'detail.php', 'laporan_pemusnahan.php', 'jadwal.php', 'tambah_jadwal.php', 'checklist.php', 'inspeksi.php', 'riwayat_inspeksi.php', 'kpi.php']);
 $isLaporanAdmin = in_array($currentPage, [
     'cetak_buku_induk_inventaris.php', 'cetak_barang_inventaris.php', 'cetak_barang.php',
     'cetak_barang_aktif.php', 'cetak_barang_nonaktif.php', 'kir.php', 'cetak_tanah.php',
@@ -87,6 +87,8 @@ $isLaporanUser = in_array($currentPage, ['kir_user.php', 'cetak_pengajuan_user.p
             <a class="collapse-item <?php echo isActive('aset_berjalan.php'); ?>" href="../../data_master/data_aset/aset_berjalan.php">Aset Berjalan</a>
             <a class="collapse-item <?php echo isActive('perbaikan_aset.php'); ?>" href="../../data_master/data_aset/perbaikan_aset.php">Perbaikan Aset</a>
             <a class="collapse-item <?php echo isActive('pemusnahan.php'); ?>" href="../../data_master/pemusnahan/pemusnahan.php">Pemusnahan Aset</a>
+            <a class="collapse-item <?php echo isActive('jadwal.php'); ?>" href="../../data_master/maintenance/jadwal.php">Maintenance Berkala</a>
+            <a class="collapse-item <?php echo isActive('kpi.php'); ?>" href="../../data_master/maintenance/kpi.php">KPI Maintenance</a>
         </div>
     </div>
 </li>

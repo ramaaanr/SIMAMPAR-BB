@@ -42,6 +42,10 @@ $upd = $konek->prepare("UPDATE barang SET deleted_at = NOW() WHERE id = ? AND de
 $upd->bind_param('i', $id);
 
 if ($upd->execute()) {
+    $stmtNonaktifJadwal = $konek->prepare("UPDATE jadwal_maintenance SET aktif = 0 WHERE id_barang = ?");
+    $stmtNonaktifJadwal->bind_param('i', $id);
+    $stmtNonaktifJadwal->execute();
+
     $nama_lokasi_log = $data['nama_lokasi'] ?? '-';
     catatAktivitas("Menghapus Data Barang (Soft Delete): {$data['nama_inventaris']}, No.Register: {$data['no_register']}, Merk: {$data['merk']}, Lokasi: $nama_lokasi_log");
     echo "<script>alert('Data barang berhasil dihapus!'); window.location='data_barang.php';</script>";
