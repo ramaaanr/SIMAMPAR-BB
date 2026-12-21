@@ -1,8 +1,8 @@
 <?php
+include_once '../../setting/keamanan.php';
+requireRole(['admin']);
 include '../../setting/koneksi.php';
 include '../../log_aktivitas.php';
-session_start();
-
 $id = $_GET['id'];
 
 // Ambil data lokasi sebelum dihapus untuk log

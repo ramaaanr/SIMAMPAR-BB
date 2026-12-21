@@ -161,6 +161,12 @@ $isLaporanUser = in_array($currentPage, ['kir_user.php', 'cetak_pengajuan_user.p
             <span>Form Pengajuan</span></a>
     </li>
 
+    <li class="nav-item <?php echo isActive('pemusnahan.php'); ?>">
+        <a class="nav-link" href="../../data_master/pemusnahan/pemusnahan.php">
+            <i class="fas fa-fw fa-trash-alt"></i>
+            <span>Pemusnahan Aset</span></a>
+    </li>
+
         <li class="nav-item">
     <a class="nav-link <?php echo $isLaporanUser ? '' : 'collapsed'; ?>" href="#" data-toggle="collapse" data-target="#collapseLaporan"
         aria-expanded="<?php echo $isLaporanUser ? 'true' : 'false'; ?>" aria-controls="collapseLaporan">

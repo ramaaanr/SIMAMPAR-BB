@@ -1,6 +1,6 @@
 <?php
-session_start();
-
+include_once '../../setting/keamanan.php';
+requireRole(['admin']);
 // cek apakah yang mengakses halaman ini sudah login
 if (!isset($_SESSION['id_user']) && $_SESSION['id_user'] == false) {
     header("location:../../login/halaman_login.php");

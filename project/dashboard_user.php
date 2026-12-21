@@ -98,6 +98,13 @@ header("Expires: 0"); // Proxies.
                 </a>
             </li>
 
+            <li class="nav-item <?php echo isActive('pemusnahan.php'); ?>">
+                <a class="nav-link" href="data_master/pemusnahan/pemusnahan.php">
+                    <i class="fas fa-fw fa-trash-alt"></i>
+                    <span>Pemusnahan Aset</span>
+                </a>
+            </li>
+
             <li class="nav-item">
             <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="true" aria-controls="collapseTwo">
                 <i class="fas fa-fw fa-file"></i>

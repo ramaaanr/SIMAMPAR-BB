@@ -3,8 +3,38 @@ include '../../setting/koneksi.php';
 include '../../setting/keamanan.php';
 requireLogin();
 
+$idUser = (int) $_SESSION['id_user'];
+$userInfo = getUserInfo($konek, $idUser);
+$peranApproval = $userInfo['peran_approval'] ?? null;
+$isApprover = in_array($peranApproval, ['l1', 'l2'], true);
+$lihatSemua = ($userInfo && $userInfo['level'] === 'admin') || $isApprover;
+
 $statusFilter = $_GET['status'] ?? '';
+$filterSaya = isset($_GET['filter']) && $_GET['filter'] === 'menunggu_saya' && $isApprover;
 $allowedStatus = ['diajukan', 'disetujui_l1', 'disetujui_l2', 'dimusnahkan', 'ditolak'];
+
+// Hitung jumlah pengajuan yang benar-benar bisa diproses oleh penyetuju ini
+$jumlahMenungguSaya = 0;
+if ($peranApproval === 'l1') {
+    $stmtCnt = $konek->prepare("SELECT COUNT(*) AS jml FROM pemusnahan WHERE status = 'diajukan' AND diajukan_oleh != ?");
+    $stmtCnt->bind_param('i', $idUser);
+    $stmtCnt->execute();
+    $jumlahMenungguSaya = (int) $stmtCnt->get_result()->fetch_assoc()['jml'];
+} elseif ($peranApproval === 'l2') {
+    $stmtCnt = $konek->prepare("
+        SELECT COUNT(*) AS jml
+        FROM pemusnahan p
+        WHERE p.status = 'disetujui_l1'
+          AND p.diajukan_oleh != ?
+          AND NOT EXISTS (
+              SELECT 1 FROM pemusnahan_approval pa
+              WHERE pa.id_pemusnahan = p.id AND pa.tingkat = 1 AND pa.id_user = ?
+          )
+    ");
+    $stmtCnt->bind_param('ii', $idUser, $idUser);
+    $stmtCnt->execute();
+    $jumlahMenungguSaya = (int) $stmtCnt->get_result()->fetch_assoc()['jml'];
+}
 
 $sql = "
     SELECT p.*, b.no_register, b.merk, b.kondisi_barang, i.nama_inventaris, u.nama AS nama_pengaju
@@ -12,17 +42,41 @@ $sql = "
     JOIN barang b ON p.id_barang = b.id
     JOIN inventaris i ON b.id_inventaris = i.id
     JOIN user u ON p.diajukan_oleh = u.id
+    WHERE 1=1
 ";
-if (in_array($statusFilter, $allowedStatus, true)) {
-    $sql .= " WHERE p.status = ? ORDER BY p.created_at DESC";
-    $stmt = $konek->prepare($sql);
-    $stmt->bind_param('s', $statusFilter);
-    $stmt->execute();
-    $result = $stmt->get_result();
-} else {
-    $sql .= " ORDER BY p.created_at DESC";
-    $result = $konek->query($sql);
+$types = '';
+$params = [];
+
+if (!$lihatSemua) {
+    $sql .= " AND p.diajukan_oleh = ?";
+    $types .= 'i';
+    $params[] = $idUser;
 }
+
+if ($filterSaya) {
+    if ($peranApproval === 'l1') {
+        $sql .= " AND p.status = 'diajukan' AND p.diajukan_oleh != ?";
+        $types .= 'i';
+        $params[] = $idUser;
+    } elseif ($peranApproval === 'l2') {
+        $sql .= " AND p.status = 'disetujui_l1' AND p.diajukan_oleh != ? AND NOT EXISTS (SELECT 1 FROM pemusnahan_approval pa WHERE pa.id_pemusnahan = p.id AND pa.tingkat = 1 AND pa.id_user = ?)";
+        $types .= 'ii';
+        $params[] = $idUser;
+        $params[] = $idUser;
+    }
+} elseif (in_array($statusFilter, $allowedStatus, true)) {
+    $sql .= " AND p.status = ?";
+    $types .= 's';
+    $params[] = $statusFilter;
+}
+
+$sql .= " ORDER BY p.created_at DESC";
+$stmt = $konek->prepare($sql);
+if ($types !== '') {
+    $stmt->bind_param($types, ...$params);
+}
+$stmt->execute();
+$result = $stmt->get_result();
 
 $badgeMap = [
     'diajukan' => 'badge-warning',
@@ -54,14 +108,25 @@ $badgeMap = [
             <div class="container-fluid">
                 <section id="main-content">
                     <section class="wrapper">
-                        <div class="mb-2">
+                        <div class="mb-2 d-flex flex-wrap gap-2">
                             <a href="ajukan.php" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Ajukan Pemusnahan</a>
                             <a href="laporan_pemusnahan.php" class="btn btn-info btn-sm"><i class="fas fa-file-alt"></i> Laporan</a>
+                            <?php if ($isApprover): ?>
+                                <a href="pemusnahan.php?filter=menunggu_saya" class="btn btn-<?php echo $filterSaya ? 'warning' : 'outline-warning'; ?> btn-sm">
+                                    <i class="fas fa-user-check"></i> Menunggu persetujuan saya
+                                    <span class="badge bg-danger text-white"><?php echo $jumlahMenungguSaya; ?></span>
+                                </a>
+                                <?php if ($filterSaya): ?>
+                                    <a href="pemusnahan.php" class="btn btn-secondary btn-sm">Semua Pengajuan</a>
+                                <?php endif; ?>
+                            <?php endif; ?>
                         </div>
 
                 <div class="card shadow mb-4">
                     <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                        <h6 class="m-0 font-weight-bold text-primary">Daftar Pengajuan Pemusnahan</h6>
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            <?php echo $filterSaya ? 'Menunggu Persetujuan Saya' : 'Daftar Pengajuan Pemusnahan'; ?>
+                        </h6>
                         <form method="GET" class="form-inline">
                             <select name="status" class="form-control form-control-sm mr-2" onchange="this.form.submit()">
                                 <option value="">-- Semua Status --</option>

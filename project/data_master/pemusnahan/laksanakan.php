@@ -32,7 +32,7 @@ if (!$uploadRes['ok']) {
 
 $konek->begin_transaction();
 try {
-    $stmtLock = $konek->prepare("SELECT id, id_barang, status FROM pemusnahan WHERE id = ? FOR UPDATE");
+    $stmtLock = $konek->prepare("SELECT id, id_barang, diajukan_oleh, status FROM pemusnahan WHERE id = ? FOR UPDATE");
     $stmtLock->bind_param('i', $idPemusnahan);
     $stmtLock->execute();
     $row = $stmtLock->get_result()->fetch_assoc();
@@ -69,6 +69,7 @@ try {
     $stmtFoto->execute();
 
     $konek->commit();
+    kirimNotifikasi($konek, (int) $row['diajukan_oleh'], "Pemusnahan aset #$idPemusnahan telah dilaksanakan (No. BA: $nomorBa).");
     catatAktivitas("Melaksanakan pemusnahan ID: $idPemusnahan, No BA: $nomorBa");
     echo "<script>alert('Pelaksanaan pemusnahan berhasil dicatat. No BA: $nomorBa'); window.location='detail.php?id=$idPemusnahan';</script>";
 } catch (Throwable $ex) {

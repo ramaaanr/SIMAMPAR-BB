@@ -1,9 +1,9 @@
 <?php
+include_once '../setting/keamanan.php';
+requireRole(['admin'], '../login/halaman_login.php');
 include '../setting/koneksi.php';
-session_start();
-
 if (!isset($_SESSION['id_user'])) {
-    header("location:../../login/halaman_login.php");
+    header("location:../login/halaman_login.php");
     exit();
 }
 ?>

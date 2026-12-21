@@ -1,5 +1,6 @@
 <?php
-session_start();
+include_once '../../setting/keamanan.php';
+requireRole(['admin']);
 include '../../setting/koneksi.php';
 include '../../log_aktivitas.php'; // jika menggunakan catatAktivitas()
 

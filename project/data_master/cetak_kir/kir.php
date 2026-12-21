@@ -1,6 +1,7 @@
-    <?php
-    session_start();
-    include '../../setting/db.php';
+<?php
+include_once '../../setting/keamanan.php';
+requireRole(['admin']);
+include '../../setting/db.php';
     include '../../setting/koneksi.php';
 
     // cek apakah yang mengakses halaman ini sudah login

@@ -1,6 +1,6 @@
 <?php
-session_start();
-
+include_once '../../setting/keamanan.php';
+requireRole(['admin']);
 // Cek apakah user sudah login
 if (!isset($_SESSION['id_user'])) {
     header("location:../../login/halaman_login.php");

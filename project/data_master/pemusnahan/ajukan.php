@@ -5,6 +5,15 @@ include '../../setting/keamanan.php';
 include '../../log_aktivitas.php';
 requireLogin();
 
+$idUser = (int) $_SESSION['id_user'];
+$userInfo = getUserInfo($konek, $idUser);
+if (!$userInfo) {
+    http_response_code(403);
+    die('Akun pengguna tidak ditemukan.');
+}
+$batasiLokasi = defined('BATASI_LOKASI_USER_PEMUSNAHAN') && BATASI_LOKASI_USER_PEMUSNAHAN && $userInfo['level'] === 'user';
+$userLokasi = (int) ($userInfo['id_lokasi'] ?? 0);
+
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -13,7 +22,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $alasan = trim($_POST['alasan'] ?? '');
     $metode = trim($_POST['metode'] ?? '');
     $ketFoto = trim($_POST['keterangan_foto'] ?? '');
-    $idUser = (int) $_SESSION['id_user'];
 
     if ($idBarang <= 0) {
         $errors[] = 'Pilih barang yang akan dimusnahkan.';
@@ -25,15 +33,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Metode pemusnahan wajib diisi.';
     }
 
-    // Cek kondisi barang & apakah ada pengajuan aktif
+    // Cek kondisi barang, lokasi user, & apakah ada pengajuan aktif
     if ($idBarang > 0) {
-        $stmtBrg = $konek->prepare("SELECT id, kondisi_barang, status_barang, deleted_at FROM barang WHERE id = ? LIMIT 1");
+        $stmtBrg = $konek->prepare("SELECT id, id_lokasi, kondisi_barang, status_barang, deleted_at FROM barang WHERE id = ? LIMIT 1");
         $stmtBrg->bind_param('i', $idBarang);
         $stmtBrg->execute();
         $brg = $stmtBrg->get_result()->fetch_assoc();
 
         if (!$brg || $brg['deleted_at'] !== null) {
             $errors[] = 'Barang tidak ditemukan atau sudah dihapus.';
+        } elseif ($batasiLokasi && (int) $brg['id_lokasi'] !== $userLokasi) {
+            $errors[] = 'Anda hanya dapat mengajukan pemusnahan untuk barang di lokasi Anda sendiri.';
         } elseif ($brg['status_barang'] === 'Dimusnahkan') {
             $errors[] = 'Barang ini sudah berstatus Dimusnahkan.';
         } elseif (!in_array($brg['kondisi_barang'], KONDISI_BARANG_RUSAK, true)) {
@@ -71,6 +81,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmtFoto->execute();
 
                 $konek->commit();
+
+                // Kirim notifikasi ke semua L1 yang memenuhi syarat (bukan pengaju)
+                $stmtL1Users = $konek->prepare("SELECT id FROM user WHERE peran_approval = 'l1' AND id != ?");
+                $stmtL1Users->bind_param('i', $idUser);
+                $stmtL1Users->execute();
+                $resL1 = $stmtL1Users->get_result();
+                while ($u = $resL1->fetch_assoc()) {
+                    kirimNotifikasi($konek, (int) $u['id'], "Pengajuan pemusnahan baru (#$idPemusnahan) menunggu persetujuan L1 Anda.");
+                }
+
                 catatAktivitas("Mengajukan pemusnahan aset ID Barang: $idBarang (ID Pengajuan: $idPemusnahan)");
                 echo "<script>alert('Pengajuan pemusnahan berhasil dikirim.'); window.location='detail.php?id=$idPemusnahan';</script>";
                 exit();
@@ -84,6 +104,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $placeholders = implode(',', array_fill(0, count(KONDISI_BARANG_RUSAK), '?'));
 $types = str_repeat('s', count(KONDISI_BARANG_RUSAK));
+$params = KONDISI_BARANG_RUSAK;
+
+$lokasiClause = '';
+if ($batasiLokasi) {
+    $lokasiClause = ' AND b.id_lokasi = ?';
+    $types .= 'i';
+    $params[] = $userLokasi;
+}
+
 $stmtList = $konek->prepare("
     SELECT b.id, b.no_register, b.merk, b.kondisi_barang, i.nama_inventaris
     FROM barang b
@@ -91,10 +120,11 @@ $stmtList = $konek->prepare("
     WHERE b.deleted_at IS NULL
       AND b.status_barang != 'Dimusnahkan'
       AND b.kondisi_barang IN ($placeholders)
+      $lokasiClause
       AND b.id NOT IN (SELECT id_barang FROM pemusnahan WHERE status IN ('diajukan', 'disetujui_l1', 'disetujui_l2'))
     ORDER BY i.nama_inventaris ASC, b.no_register ASC
 ");
-$stmtList->bind_param($types, ...KONDISI_BARANG_RUSAK);
+$stmtList->bind_param($types, ...$params);
 $stmtList->execute();
 $barangList = $stmtList->get_result();
 ?>

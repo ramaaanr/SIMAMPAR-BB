@@ -1,6 +1,6 @@
 <?php
 /**
- * Helper keamanan bersama: sesi, role, CSRF, sanitasi output, dan validasi upload foto.
+ * Helper keamanan bersama: sesi, role, CSRF, sanitasi output, notifikasi, dan validasi upload foto.
  */
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -12,7 +12,7 @@ function e($value): string
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-function requireLogin(string $redirectUrl = '../../login/login.php'): void
+function requireLogin(string $redirectUrl = '../../login/halaman_login.php'): void
 {
     if (!isset($_SESSION['id_user']) || empty($_SESSION['level'])) {
         header('Location: ' . $redirectUrl);
@@ -20,7 +20,7 @@ function requireLogin(string $redirectUrl = '../../login/login.php'): void
     }
 }
 
-function requireRole(array $allowedLevels, string $redirectUrl = '../../login/login.php'): void
+function requireRole(array $allowedLevels, string $redirectUrl = '../../login/halaman_login.php'): void
 {
     requireLogin($redirectUrl);
     if (!in_array($_SESSION['level'], $allowedLevels, true)) {
@@ -59,13 +59,37 @@ function verifyCsrf(): void
     }
 }
 
-function getUserPeranApproval(mysqli $konek, int $idUser): ?string
+function getUserInfo(mysqli $konek, int $idUser): ?array
 {
-    $stmt = $konek->prepare('SELECT peran_approval FROM user WHERE id = ? LIMIT 1');
+    $stmt = $konek->prepare('SELECT id, nama, level, id_lokasi, peran_approval FROM user WHERE id = ? LIMIT 1');
     $stmt->bind_param('i', $idUser);
     $stmt->execute();
     $res = $stmt->get_result()->fetch_assoc();
-    return $res['peran_approval'] ?? null;
+    return $res ?: null;
+}
+
+function getUserPeranApproval(mysqli $konek, int $idUser): ?string
+{
+    $info = getUserInfo($konek, $idUser);
+    return $info['peran_approval'] ?? null;
+}
+
+/**
+ * Mengirim notifikasi ke tabel notifikasi menggunakan prepared statement.
+ * Kegagalan notifikasi tidak menghentikan proses utama.
+ */
+function kirimNotifikasi(mysqli $konek, int $userId, string $pesan): bool
+{
+    try {
+        $stmt = $konek->prepare('INSERT INTO notifikasi (user_id, pesan, is_read) VALUES (?, ?, 0)');
+        if (!$stmt) {
+            return false;
+        }
+        $stmt->bind_param('is', $userId, $pesan);
+        return $stmt->execute();
+    } catch (Throwable $e) {
+        return false;
+    }
 }
 
 /**

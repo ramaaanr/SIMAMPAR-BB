@@ -1,10 +1,10 @@
 <?php
+include_once '../setting/keamanan.php';
+requireLogin('../login/halaman_login.php');
 include '../setting/koneksi.php';
-session_start();
-
 // Cek apakah pengguna sudah login
 if (!isset($_SESSION['id_user'])) {
-    header("location:../../login/halaman_login.php");
+    header("location:../login/halaman_login.php");
     exit();
 }
 

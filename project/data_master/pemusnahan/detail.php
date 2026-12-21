@@ -29,6 +29,17 @@ if (!$data) {
     exit();
 }
 
+$idUser = (int) $_SESSION['id_user'];
+$userInfo = getUserInfo($konek, $idUser);
+$peranApproval = $userInfo['peran_approval'] ?? null;
+$isAdmin = ($userInfo && $userInfo['level'] === 'admin');
+$isApprover = in_array($peranApproval, ['l1', 'l2'], true);
+
+if (!$isAdmin && !$isApprover && (int) $data['diajukan_oleh'] !== $idUser) {
+    http_response_code(403);
+    die('Akses ditolak: Anda hanya dapat melihat pengajuan pemusnahan milik Anda sendiri.');
+}
+
 $stmtFoto = $konek->prepare("SELECT * FROM pemusnahan_foto WHERE id_pemusnahan = ? ORDER BY id ASC");
 $stmtFoto->bind_param('i', $id);
 $stmtFoto->execute();
@@ -45,12 +56,37 @@ $stmtApp->bind_param('i', $id);
 $stmtApp->execute();
 $approvals = $stmtApp->get_result();
 
-$idUser = (int) $_SESSION['id_user'];
-$peranApproval = getUserPeranApproval($konek, $idUser);
-$isAdmin = ($_SESSION['level'] === 'admin');
-$bisaApproveL1 = ($data['status'] === 'diajukan' && $peranApproval === 'l1' && $idUser !== (int) $data['diajukan_oleh']);
-$bisaApproveL2 = ($data['status'] === 'disetujui_l1' && $peranApproval === 'l2' && $idUser !== (int) $data['diajukan_oleh']);
+$l1UserId = 0;
+$approvalRows = [];
+while ($ap = $approvals->fetch_assoc()) {
+    if ((int) $ap['tingkat'] === 1) {
+        $l1UserId = (int) $ap['id_user'];
+    }
+    $approvalRows[] = $ap;
+}
+
+$pengajuId = (int) $data['diajukan_oleh'];
+$bisaApproveL1 = ($data['status'] === 'diajukan' && $peranApproval === 'l1' && $idUser !== $pengajuId);
+$bisaApproveL2 = ($data['status'] === 'disetujui_l1' && $peranApproval === 'l2' && $idUser !== $pengajuId && $idUser !== $l1UserId);
 $bisaLaksanakan = ($data['status'] === 'disetujui_l2' && $isAdmin);
+
+// Cek ketersediaan penyetuju yang memenuhi syarat pada tahap berjalan
+$peringatanPenyetuju = '';
+if ($data['status'] === 'diajukan') {
+    $stmtCekL1 = $konek->prepare("SELECT COUNT(*) AS jml FROM user WHERE peran_approval = 'l1' AND id != ?");
+    $stmtCekL1->bind_param('i', $pengajuId);
+    $stmtCekL1->execute();
+    if ((int) $stmtCekL1->get_result()->fetch_assoc()['jml'] === 0) {
+        $peringatanPenyetuju = 'Menunggu penyetuju lain: belum ada user dengan peran L1 selain pengaju.';
+    }
+} elseif ($data['status'] === 'disetujui_l1') {
+    $stmtCekL2 = $konek->prepare("SELECT COUNT(*) AS jml FROM user WHERE peran_approval = 'l2' AND id != ? AND id != ?");
+    $stmtCekL2->bind_param('ii', $pengajuId, $l1UserId);
+    $stmtCekL2->execute();
+    if ((int) $stmtCekL2->get_result()->fetch_assoc()['jml'] === 0) {
+        $peringatanPenyetuju = 'Menunggu penyetuju lain: belum ada user dengan peran L2 yang berbeda dari pengaju dan penyetuju L1.';
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -83,6 +119,12 @@ $bisaLaksanakan = ($data['status'] === 'disetujui_l2' && $isAdmin);
                     </div>
                 </div>
 
+                <?php if ($peringatanPenyetuju !== ''): ?>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> <?php echo e($peringatanPenyetuju); ?>
+                    </div>
+                <?php endif; ?>
+
                 <div class="row">
                     <div class="col-lg-6">
                         <div class="card shadow mb-4">
@@ -112,9 +154,9 @@ $bisaLaksanakan = ($data['status'] === 'disetujui_l2' && $isAdmin);
                                     <tr><th>Tingkat</th><th>Penyetuju</th><th>Keputusan</th><th>Catatan</th><th>Waktu</th></tr>
                                     </thead>
                                     <tbody>
-                                    <?php if ($approvals->num_rows === 0): ?>
+                                    <?php if (empty($approvalRows)): ?>
                                         <tr><td colspan="5" class="text-center text-muted">Belum ada persetujuan.</td></tr>
-                                    <?php else: while ($ap = $approvals->fetch_assoc()): ?>
+                                    <?php else: foreach ($approvalRows as $ap): ?>
                                         <tr>
                                             <td>L<?php echo (int) $ap['tingkat']; ?></td>
                                             <td><?php echo e($ap['nama_approver']); ?></td>
@@ -122,7 +164,7 @@ $bisaLaksanakan = ($data['status'] === 'disetujui_l2' && $isAdmin);
                                             <td><?php echo e($ap['catatan'] ?: '-'); ?></td>
                                             <td><?php echo e($ap['waktu']); ?></td>
                                         </tr>
-                                    <?php endwhile; endif; ?>
+                                    <?php endforeach; endif; ?>
                                     </tbody>
                                 </table>
                             </div>

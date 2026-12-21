@@ -1,10 +1,10 @@
 <?php
+include_once '../setting/keamanan.php';
+requireRole(['admin'], '../login/halaman_login.php');
 include '../setting/koneksi.php';
-session_start();
-
 // cek apakah yang mengakses halaman ini sudah login
 if (!isset($_SESSION['id_user']) && $_SESSION['id_user'] == false) {
-    header("location:../../login/halaman_login.php");
+    header("location:../login/halaman_login.php");
 }
 ?>
 

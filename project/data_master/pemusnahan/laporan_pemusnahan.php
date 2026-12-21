@@ -3,6 +3,10 @@ include '../../setting/koneksi.php';
 include '../../setting/keamanan.php';
 requireLogin();
 
+$idUser = (int) $_SESSION['id_user'];
+$userInfo = getUserInfo($konek, $idUser);
+$lihatSemua = ($userInfo && $userInfo['level'] === 'admin') || in_array($userInfo['peran_approval'] ?? null, ['l1', 'l2'], true);
+
 $dari = $_GET['dari'] ?? '';
 $sampai = $_GET['sampai'] ?? '';
 
@@ -16,6 +20,11 @@ $sql = "
 ";
 $params = [];
 $types = '';
+if (!$lihatSemua) {
+    $sql .= " AND p.diajukan_oleh = ?";
+    $types .= 'i';
+    $params[] = $idUser;
+}
 if ($dari !== '' && $sampai !== '') {
     $sql .= " AND DATE(p.created_at) BETWEEN ? AND ?";
     $types .= 'ss';

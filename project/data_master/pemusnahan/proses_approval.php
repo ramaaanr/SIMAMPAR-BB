@@ -36,6 +36,7 @@ if ($tingkat === 2 && $keputusan === 'disetujui' && $nomorKeputusan === '') {
     exit();
 }
 
+$pengajuId = 0;
 $konek->begin_transaction();
 try {
     $stmtLock = $konek->prepare("SELECT id, diajukan_oleh, status FROM pemusnahan WHERE id = ? FOR UPDATE");
@@ -47,7 +48,8 @@ try {
         throw new RuntimeException('Data pengajuan tidak ditemukan.');
     }
 
-    if ((int) $row['diajukan_oleh'] === $idUser) {
+    $pengajuId = (int) $row['diajukan_oleh'];
+    if ($pengajuId === $idUser) {
         throw new RuntimeException('Pengaju tidak boleh menyetujui pengajuannya sendiri.');
     }
 
@@ -88,6 +90,23 @@ try {
     }
 
     $konek->commit();
+
+    // Kirim notifikasi setelah commit berhasil (kegagalan tidak menggagalkan approval)
+    if ($keputusan === 'ditolak') {
+        kirimNotifikasi($konek, $pengajuId, "Pengajuan pemusnahan #$idPemusnahan ditolak pada tahap L$tingkat. Alasan: $catatan");
+    } elseif ($tingkat === 1) {
+        kirimNotifikasi($konek, $pengajuId, "Pengajuan pemusnahan #$idPemusnahan telah disetujui L1 dan menunggu persetujuan L2.");
+        $stmtL2Users = $konek->prepare("SELECT id FROM user WHERE peran_approval = 'l2' AND id != ? AND id != ?");
+        $stmtL2Users->bind_param('ii', $pengajuId, $idUser);
+        $stmtL2Users->execute();
+        $resL2 = $stmtL2Users->get_result();
+        while ($u = $resL2->fetch_assoc()) {
+            kirimNotifikasi($konek, (int) $u['id'], "Pengajuan pemusnahan #$idPemusnahan menunggu persetujuan L2 Anda.");
+        }
+    } elseif ($tingkat === 2) {
+        kirimNotifikasi($konek, $pengajuId, "Pengajuan pemusnahan #$idPemusnahan telah disetujui L2 (No. Keputusan: $nomorKeputusan) dan siap dilaksanakan admin.");
+    }
+
     catatAktivitas("Approval L$tingkat ($keputusan) pemusnahan ID: $idPemusnahan");
     echo "<script>alert('Keputusan persetujuan L$tingkat berhasil disimpan.'); window.location='detail.php?id=$idPemusnahan';</script>";
 } catch (Throwable $ex) {
