@@ -1,0 +1,53 @@
+name: simampar-bb
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-magang-semester7}
+      DB_USER: ${DB_USER:-simampar}
+      DB_PASSWORD: ${DB_PASSWORD:-simampar_local_password}
+      TZ: Asia/Jakarta
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - app_images:/var/www/html/img
+      - app_documents:/var/www/html/dokumen
+
+  db:
+    image: mariadb:10.4.32
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      - --default-time-zone=+07:00
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-local_root_password}
+      MARIADB_DATABASE: ${DB_NAME:-magang-semester7}
+      MARIADB_USER: ${DB_USER:-simampar}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-simampar_local_password}
+      TZ: Asia/Jakarta
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./project/magang-semester7.sql:/docker-entrypoint-initdb.d/01-magang-semester7.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'mysqladmin ping --protocol=tcp -h 127.0.0.1 -uroot -p"$$MARIADB_ROOT_PASSWORD" --silent'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  db_data:
+  app_images:
+  app_documents:
