@@ -195,7 +195,8 @@ prosesReminderMaintenance($konek, (int) $_SESSION['id_user']);
         <div id="collapseLaporan" class="collapse <?= isCollapseActive([
             'cetak_buku_induk_inventaris.php', 'cetak_barang_inventaris.php', 'cetak_barang.php',
             'cetak_barang_aktif.php', 'cetak_barang_nonaktif.php', 'kir.php',
-            'cetak_tanah.php', 'cetak_bangunan.php', 'cetak_riwayat_bangunan.php', 'cetak_pengajuan.php'
+            'cetak_tanah.php', 'cetak_bangunan.php', 'cetak_riwayat_bangunan.php', 'cetak_pengajuan.php',
+            'laporan_pemusnahan.php', 'laporan_maintenance.php'
         ]) ?>">
             <div class="bg-white py-2 collapse-inner rounded">
                 <a class="collapse-item <?= isCollapseItemActive('cetak_buku_induk_inventaris.php') ?>" href="cetak_laporan/cetak_buku_induk_inventaris.php">Data Laporan Buku <br>Induk Inventaris</a>
@@ -211,6 +212,8 @@ prosesReminderMaintenance($konek, (int) $_SESSION['id_user']);
                 <a class="collapse-item <?= isCollapseItemActive('cetak_aset_tetap.php') ?>" href="cetak_laporan/cetak_aset_tetap.php">Data Laporan Aset Tetap</a>
                 <a class="collapse-item <?= isCollapseItemActive('cetak_aset_berjalan.php') ?>" href="cetak_laporan/cetak_aset_berjalan.php">Data Laporan Aset<br>Berjalan</a>
                 <a class="collapse-item <?= isCollapseItemActive('cetak_perbaikan_aset.php') ?>" href="cetak_laporan/cetak_perbaikan_aset.php">Data Laporan Perbaikan<br>Aset</a>
+                <a class="collapse-item <?= isCollapseItemActive('laporan_pemusnahan.php') ?>" href="data_master/pemusnahan/laporan_pemusnahan.php">Data Laporan Pemusnahan<br>Aset</a>
+                <a class="collapse-item <?= isCollapseItemActive('laporan_maintenance.php') ?>" href="data_master/maintenance/laporan_maintenance.php">Data Laporan Maintenance</a>
             </div>
         </div>
     </li>

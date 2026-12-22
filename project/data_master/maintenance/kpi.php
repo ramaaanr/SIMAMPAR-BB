@@ -1,69 +1,16 @@
 <?php
 include '../../setting/koneksi.php';
 include '../../setting/keamanan.php';
+include '../../setting/kpi.php';
 requireRole(['admin']);
 
 $dari = $_GET['dari'] ?? date('Y-m-01');
 $sampai = $_GET['sampai'] ?? date('Y-m-t');
 
-// 1. Kepatuhan jadwal: inspeksi tepat/sebelum jadwal ÷ inspeksi jatuh tempo (termasuk belum dilaksanakan)
-$stmtDone = $konek->prepare("
-    SELECT COUNT(*) AS total_done,
-           SUM(CASE WHEN tanggal_pelaksanaan <= tanggal_jadwal THEN 1 ELSE 0 END) AS tepat_waktu
-    FROM inspeksi
-    WHERE tanggal_jadwal BETWEEN ? AND ?
-");
-$stmtDone->bind_param('ss', $dari, $sampai);
-$stmtDone->execute();
-$resDone = $stmtDone->get_result()->fetch_assoc();
-$totalDone = (int) ($resDone['total_done'] ?? 0);
-$tepatWaktu = (int) ($resDone['tepat_waktu'] ?? 0);
-
-$stmtDue = $konek->prepare("
-    SELECT COUNT(*) AS belum_laksana
-    FROM jadwal_maintenance j
-    JOIN barang b ON j.id_barang = b.id
-    WHERE j.aktif = 1
-      AND b.deleted_at IS NULL
-      AND b.status_barang != 'Dimusnahkan'
-      AND j.tanggal_berikutnya BETWEEN ? AND ?
-      AND j.tanggal_berikutnya <= CURDATE()
-");
-$stmtDue->bind_param('ss', $dari, $sampai);
-$stmtDue->execute();
-$belumLaksana = (int) ($stmtDue->get_result()->fetch_assoc()['belum_laksana'] ?? 0);
-
-$penyebutKepatuhan = $totalDone + $belumLaksana;
-$nilaiKepatuhan = $penyebutKepatuhan > 0
-    ? number_format(($tepatWaktu / $penyebutKepatuhan) * 100, 1) . '% (' . $tepatWaktu . '/' . $penyebutKepatuhan . ')'
-    : 'tidak ada data';
-
-// 2. Rata-rata lama perbaikan: AVG(tgl_selesai - tgl_mulai) untuk perbaikan selesai dalam periode
-$stmtPerb = $konek->prepare("
-    SELECT COUNT(*) AS jml, AVG(DATEDIFF(tgl_selesai, tgl_mulai)) AS rata_hari
-    FROM perbaikan_aset
-    WHERE tgl_selesai IS NOT NULL AND tgl_selesai BETWEEN ? AND ?
-");
-$stmtPerb->bind_param('ss', $dari, $sampai);
-$stmtPerb->execute();
-$resPerb = $stmtPerb->get_result()->fetch_assoc();
-$jmlPerb = (int) ($resPerb['jml'] ?? 0);
-$nilaiLamaPerbaikan = $jmlPerb > 0
-    ? number_format((float) $resPerb['rata_hari'], 1) . ' hari (' . $jmlPerb . ' perbaikan)'
-    : 'tidak ada data';
-
-// 3. Persentase aset baik (kondisi saat ini, tanpa filter periode)
-$resAset = $konek->query("
-    SELECT COUNT(*) AS total_aktif,
-           SUM(CASE WHEN kondisi_barang = 'B' THEN 1 ELSE 0 END) AS total_baik
-    FROM barang
-    WHERE deleted_at IS NULL AND status_barang = 'Aktif'
-")->fetch_assoc();
-$totalAktif = (int) ($resAset['total_aktif'] ?? 0);
-$totalBaik = (int) ($resAset['total_baik'] ?? 0);
-$nilaiAsetBaik = $totalAktif > 0
-    ? number_format(($totalBaik / $totalAktif) * 100, 1) . '% (' . $totalBaik . '/' . $totalAktif . ')'
-    : 'tidak ada data';
+$kpi = hitungKpiMaintenance($konek, $dari, $sampai);
+$nilaiKepatuhan = $kpi['kepatuhan_jadwal']['nilai_teks'];
+$nilaiLamaPerbaikan = $kpi['rata_lama_perbaikan']['nilai_teks'];
+$nilaiAsetBaik = $kpi['persentase_aset_baik']['nilai_teks'];
 ?>
 <!DOCTYPE html>
 <html lang="id">

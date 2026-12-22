@@ -7,8 +7,16 @@ $idUser = (int) $_SESSION['id_user'];
 $userInfo = getUserInfo($konek, $idUser);
 $lihatSemua = ($userInfo && $userInfo['level'] === 'admin') || in_array($userInfo['peran_approval'] ?? null, ['l1', 'l2'], true);
 
-$dari = $_GET['dari'] ?? '';
-$sampai = $_GET['sampai'] ?? '';
+$dari = trim($_GET['dari'] ?? '');
+$sampai = trim($_GET['sampai'] ?? '');
+$statusFilter = trim($_GET['status'] ?? 'dimusnahkan');
+
+$allowedStatus = ['dimusnahkan', 'semua', 'diajukan', 'disetujui_l1', 'disetujui_l2', 'ditolak'];
+if (!in_array($statusFilter, $allowedStatus, true)) {
+    $statusFilter = 'dimusnahkan';
+}
+
+$errTanggal = validasiRentangTanggal($dari, $sampai, false);
 
 $sql = "
     SELECT p.*, b.no_register, b.merk, i.nama_inventaris, u.nama AS nama_pengaju
@@ -25,13 +33,18 @@ if (!$lihatSemua) {
     $types .= 'i';
     $params[] = $idUser;
 }
-if ($dari !== '' && $sampai !== '') {
-    $sql .= " AND DATE(p.created_at) BETWEEN ? AND ?";
+if ($statusFilter !== 'semua') {
+    $sql .= " AND p.status = ?";
+    $types .= 's';
+    $params[] = $statusFilter;
+}
+if ($errTanggal === null && $dari !== '' && $sampai !== '') {
+    $sql .= " AND COALESCE(p.tanggal_pemusnahan, DATE(p.created_at)) BETWEEN ? AND ?";
     $types .= 'ss';
     $params[] = $dari;
     $params[] = $sampai;
 }
-$sql .= " ORDER BY p.created_at DESC";
+$sql .= " ORDER BY COALESCE(p.tanggal_pemusnahan, DATE(p.created_at)) DESC, p.id DESC";
 
 $stmt = $konek->prepare($sql);
 if ($types !== '') {
@@ -39,6 +52,12 @@ if ($types !== '') {
 }
 $stmt->execute();
 $result = $stmt->get_result();
+
+$cetakQuery = http_build_query([
+    'dari'   => ($errTanggal === null) ? $dari : '',
+    'sampai' => ($errTanggal === null) ? $sampai : '',
+    'status' => $statusFilter,
+]);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -61,15 +80,30 @@ $result = $stmt->get_result();
             <?php include '../../template/header.php'; ?>
             <div class="container-fluid">
                 <h1 class="h3 mb-4 text-gray-800">Laporan Pemusnahan Aset</h1>
+                <?php if ($errTanggal !== null): ?>
+                    <div class="alert alert-danger"><?php echo e($errTanggal); ?></div>
+                <?php endif; ?>
                 <div class="card shadow mb-4">
                     <div class="card-header py-3">
-                        <form method="GET" class="form-inline">
-                            <label class="mr-2">Dari:</label>
+                        <form method="GET" class="form-inline flex-wrap" style="gap: 6px;">
+                            <label class="mr-1">Dari:</label>
                             <input type="date" name="dari" value="<?php echo e($dari); ?>" class="form-control form-control-sm mr-2">
-                            <label class="mr-2">Sampai:</label>
+                            <label class="mr-1">Sampai:</label>
                             <input type="date" name="sampai" value="<?php echo e($sampai); ?>" class="form-control form-control-sm mr-2">
+                            <label class="mr-1">Status:</label>
+                            <select name="status" class="form-control form-control-sm mr-2">
+                                <option value="dimusnahkan" <?php echo $statusFilter === 'dimusnahkan' ? 'selected' : ''; ?>>Dimusnahkan (Default)</option>
+                                <option value="semua" <?php echo $statusFilter === 'semua' ? 'selected' : ''; ?>>Semua Status</option>
+                                <option value="diajukan" <?php echo $statusFilter === 'diajukan' ? 'selected' : ''; ?>>Diajukan</option>
+                                <option value="disetujui_l1" <?php echo $statusFilter === 'disetujui_l1' ? 'selected' : ''; ?>>Disetujui L1</option>
+                                <option value="disetujui_l2" <?php echo $statusFilter === 'disetujui_l2' ? 'selected' : ''; ?>>Disetujui L2</option>
+                                <option value="ditolak" <?php echo $statusFilter === 'ditolak' ? 'selected' : ''; ?>>Ditolak</option>
+                            </select>
                             <button type="submit" class="btn btn-primary btn-sm mr-2">Filter</button>
-                            <a href="laporan_pemusnahan.php" class="btn btn-secondary btn-sm">Reset</a>
+                            <a href="laporan_pemusnahan.php" class="btn btn-secondary btn-sm mr-2">Reset</a>
+                            <a href="../../cetak_laporan/cetak_pemusnahan.php?<?php echo e($cetakQuery); ?>" target="_blank" class="btn btn-success btn-sm">
+                                <i class="fas fa-print"></i> Cetak
+                            </a>
                         </form>
                     </div>
                     <div class="card-body">

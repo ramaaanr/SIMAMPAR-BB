@@ -9,13 +9,14 @@ function isActive($pageName) {
 $currentPage = basename($_SERVER['PHP_SELF']);
 
 // Untuk collapse menu
-$isAset = in_array($currentPage, ['aset_tetap.php', 'aset_berjalan.php', 'perbaikan_aset.php', 'pemusnahan.php', 'ajukan.php', 'detail.php', 'laporan_pemusnahan.php', 'jadwal.php', 'tambah_jadwal.php', 'checklist.php', 'inspeksi.php', 'riwayat_inspeksi.php', 'kpi.php']);
+$isAset = in_array($currentPage, ['aset_tetap.php', 'aset_berjalan.php', 'perbaikan_aset.php', 'pemusnahan.php', 'ajukan.php', 'detail.php', 'jadwal.php', 'tambah_jadwal.php', 'checklist.php', 'inspeksi.php', 'riwayat_inspeksi.php', 'kpi.php']);
 $isLaporanAdmin = in_array($currentPage, [
     'cetak_buku_induk_inventaris.php', 'cetak_barang_inventaris.php', 'cetak_barang.php',
     'cetak_barang_aktif.php', 'cetak_barang_nonaktif.php', 'kir.php', 'cetak_tanah.php',
-    'cetak_bangunan.php', 'cetak_riwayat_bangunan.php', 'cetak_pengajuan.php'
+    'cetak_bangunan.php', 'cetak_riwayat_bangunan.php', 'cetak_pengajuan.php',
+    'laporan_pemusnahan.php', 'laporan_maintenance.php'
 ]);
-$isLaporanUser = in_array($currentPage, ['kir_user.php', 'cetak_pengajuan_user.php']);
+$isLaporanUser = in_array($currentPage, ['kir_user.php', 'cetak_pengajuan_user.php', 'laporan_pemusnahan.php']);
 ?>
 
 <ul class="navbar-nav bg-gradient-custom sidebar sidebar-dark accordion " id="accordionSidebar">
@@ -144,6 +145,8 @@ $isLaporanUser = in_array($currentPage, ['kir_user.php', 'cetak_pengajuan_user.p
             <a class="collapse-item <?php echo isActive('cetak_aset.tetap.php'); ?>" href="../../cetak_laporan/cetak_aset_tetap.php">Data Laporan Aset Tetap</a>
             <a class="collapse-item <?php echo isActive('cetak_aset_berjalan.php'); ?>" href="../../cetak_laporan/cetak_aset_berjalan.php">Data Laporan Aset<br>Berjalan</a>
             <a class="collapse-item <?php echo isActive('cetak_perbaikan_aset.php'); ?>" href="../../cetak_laporan/cetak_perbaikan_aset.php">Data Laporan Perbaikan<br>Aset</a>
+            <a class="collapse-item <?php echo isActive('laporan_pemusnahan.php'); ?>" href="../../data_master/pemusnahan/laporan_pemusnahan.php">Data Laporan Pemusnahan<br>Aset</a>
+            <a class="collapse-item <?php echo isActive('laporan_maintenance.php'); ?>" href="../../data_master/maintenance/laporan_maintenance.php">Data Laporan Maintenance</a>
         </div>
     </div>
 </li>
@@ -179,6 +182,7 @@ $isLaporanUser = in_array($currentPage, ['kir_user.php', 'cetak_pengajuan_user.p
         <div class="bg-white py-2 collapse-inner rounded">
             <a class="collapse-item <?php echo isActive('kir_user.php'); ?>" href="../../data_master/cetak_kir/kir_user.php">Data Laporan KIR</a>
             <a class="collapse-item <?php echo isActive('cetak_pengajuan_user.php'); ?>" href="../../cetak_laporan/cetak_pengajuan_user.php">Data Laporan Pengajuan</a>
+            <a class="collapse-item <?php echo isActive('laporan_pemusnahan.php'); ?>" href="../../data_master/pemusnahan/laporan_pemusnahan.php">Data Laporan Pemusnahan<br>Aset</a>
         </div>
     </div>
 </li>

@@ -49,9 +49,19 @@
   - `kirimNotifikasi(mysqli $konek, int $userId, string $pesan): bool` — insert prepared statement ke tabel `notifikasi`.
   - `uploadFotoAman(array $file, string $targetDir, string $relativePrefix): array` — validasi ukuran ≤ 2 MB, MIME JPG/PNG via `finfo`, nama file acak.
   - `prosesReminderMaintenance(mysqli $konek, int $userId): void` — generator reminder H-7, H-1, dan terlambat dengan deduplikasi `reminder_log`.
+  - `tglIndo(?string $tanggal): string` — pemformatan tanggal ke bahasa Indonesia (dipakai bersama oleh laporan cetak).
+  - `validasiTanggalYmd(string $tanggal): bool` & `validasiRentangTanggal(string $dari, string $sampai, bool $wajib = true): ?string` — validasi format `Y-m-d` dan rentang `dari <= sampai`.
+- **`project/setting/aturan.php`**:
+  - Konstanta aturan bisnis (`KONDISI_BARANG_RUSAK`, `MAX_FOTO_BYTES`, `PREFIX_NO_BA_PEMUSNAHAN`, `BATASI_LOKASI_USER_PEMUSNAHAN`) serta identitas instansi (`INSTANSI_NAMA`, `INSTANSI_SUBNAMA`, `INSTANSI_DAERAH`, `INSTANSI_ALAMAT`, `INSTANSI_TELEPON`, `INSTANSI_KOTA_TTD`).
+- **`project/setting/kpi.php`**:
+  - `hitungKpiMaintenance(mysqli $konek, string $dari, string $sampai): array` — menghitung 3 indikator KPI (Kepatuhan Jadwal, Rata-rata Lama Perbaikan, Persentase Aset Baik) beserta pembilang, penyebut, dan rumus untuk dipakai bersama oleh `kpi.php` dan `cetak_kpi.php`.
+- **`project/template/` (Partial Laporan Cetak)**:
+  - `laporan_kop.php`, `laporan_ttd.php`, `laporan_cetak.css` — partial kop surat, tanda tangan pejabat aktif (dengan fallback garis kosong jika pejabat tidak ditemukan), dan gaya cetak A4.
 - **`project/log_aktivitas.php`**:
   - `catatAktivitas($aktivitas)` — mencatat log aktivitas user ke tabel `aktivitas`.
 - **`project/data_master/pemusnahan/`**:
   - Prosedural per halaman: `pemusnahan.php`, `ajukan.php`, `detail.php`, `proses_approval.php`, `laksanakan.php`, `cetak_ba.php` (menggunakan `FPDF`), `laporan_pemusnahan.php`.
 - **`project/data_master/maintenance/`**:
-  - Prosedural per halaman: `jadwal.php`, `tambah_jadwal.php`, `checklist.php`, `inspeksi.php`, `riwayat_inspeksi.php`, `kpi.php`.
+  - Prosedural per halaman: `jadwal.php`, `tambah_jadwal.php`, `checklist.php`, `inspeksi.php`, `riwayat_inspeksi.php`, `kpi.php`, `laporan_maintenance.php`.
+- **`project/cetak_laporan/` (Laporan Cetak S9 & S10)**:
+  - `cetak_pemusnahan.php`, `cetak_jadwal_maintenance.php`, `cetak_inspeksi.php`, `cetak_kpi.php`.

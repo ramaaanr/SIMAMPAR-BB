@@ -1,0 +1,251 @@
+/* CSS Bersama Laporan Cetak SIMAMPAR-BB */
+@page {
+    size: A4 portrait;
+    margin: 12mm;
+}
+
+@page landscape {
+    size: A4 landscape;
+    margin: 12mm;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    color: #111;
+    margin: 16px;
+}
+
+body.landscape {
+    page: landscape;
+}
+
+/* Toolbar & Peringatan hanya di layar */
+.print-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #f8f9fc;
+    border: 1px solid #d1d3e2;
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+}
+
+.print-toolbar .btn-cetak {
+    background: #4e73df;
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.print-toolbar .btn-tutup {
+    background: #858796;
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.alert-pejabat {
+    background: #fff3cd;
+    border: 1px solid #ffeeba;
+    color: #856404;
+    padding: 8px 12px;
+    margin: 12px 0;
+    border-radius: 4px;
+    text-align: left;
+    font-size: 12px;
+}
+
+/* Kop Surat */
+.kop-surat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    margin-bottom: 12px;
+    position: relative;
+    width: 100%;
+    min-height: 90px;
+}
+
+.kop-surat .logo-kiri {
+    position: absolute;
+    left: 20px;
+    top: 4px;
+    width: 120px;
+    height: auto;
+}
+
+.kop-surat .logo-kanan {
+    position: absolute;
+    right: 20px;
+    top: 6px;
+    width: 85px;
+    height: auto;
+}
+
+.kop-surat .judul {
+    flex: 1;
+    text-align: center;
+    padding: 0 140px;
+}
+
+.kop-surat h2 {
+    margin: 0;
+    font-size: 17px;
+    text-transform: uppercase;
+}
+
+.kop-surat p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.line {
+    border-bottom: 3px solid #000;
+    margin-top: 5px;
+    margin-bottom: 16px;
+}
+
+.judul-laporan {
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+.judul-laporan h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    text-transform: uppercase;
+    text-decoration: underline;
+}
+
+.judul-laporan .subjudul {
+    margin: 0;
+    font-size: 12px;
+}
+
+/* Tabel Laporan (.demo) */
+.demo {
+    border: 1px solid #000;
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 8px;
+    margin-bottom: 12px;
+    font-size: 11px;
+}
+
+.demo thead {
+    display: table-header-group;
+}
+
+.demo tfoot {
+    display: table-row-group;
+}
+
+.demo tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.demo th,
+.demo td {
+    border: 1px solid #000;
+    padding: 6px 7px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.demo th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+
+.demo td.text-left {
+    text-align: left;
+}
+
+.demo td.text-right {
+    text-align: right;
+}
+
+/* Ringkasan & Bagian Sekunder */
+.ringkasan-box {
+    margin: 10px 0 16px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.ringkasan-box h4 {
+    margin: 0 0 6px;
+    font-size: 13px;
+}
+
+/* Blok Tanda Tangan */
+.ttd-footer {
+    margin-top: 22px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.ttd-footer table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ttd-col {
+    width: 33.33%;
+    text-align: center;
+    vertical-align: top;
+    font-size: 12px;
+}
+
+.ttd-col p {
+    margin: 2px 0;
+}
+
+.ttd-space {
+    height: 52px;
+}
+
+.ttd-garis {
+    display: inline-block;
+    width: 180px;
+    border-bottom: 1px solid #000;
+    margin-bottom: 2px;
+}
+
+/* Footer Jejak Cetak */
+.print-footer {
+    margin-top: 18px;
+    padding-top: 6px;
+    border-top: 1px dashed #999;
+    font-size: 10px;
+    color: #444;
+    display: flex;
+    justify-content: space-between;
+}
+
+@media print {
+    body {
+        margin: 0;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .demo th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

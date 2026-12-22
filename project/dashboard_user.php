@@ -112,10 +112,11 @@ header("Expires: 0"); // Proxies.
                 <i class="fas fa-fw fa-file"></i>
                 <span>Berkas Laporan</span>
             </a>
-            <div id="collapseTwo" class="collapse <?php echo isCollapseActive(['kir_user.php', 'cetak_pengajuan_user.php']); ?>" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
+            <div id="collapseTwo" class="collapse <?php echo isCollapseActive(['kir_user.php', 'cetak_pengajuan_user.php', 'laporan_pemusnahan.php']); ?>" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
                 <div class="bg-white py-2 collapse-inner rounded">
                     <a class="collapse-item <?php echo isCollapseItemActive('kir_user.php'); ?>" href="data_master/cetak_kir/kir_user.php">Data Laporan KIR</a>
                     <a class="collapse-item <?php echo isCollapseItemActive('cetak_pengajuan_user.php'); ?>" href="cetak_laporan/cetak_pengajuan_user.php">Data Laporan Pengajuan <br> User</a>
+                    <a class="collapse-item <?php echo isCollapseItemActive('laporan_pemusnahan.php'); ?>" href="data_master/pemusnahan/laporan_pemusnahan.php">Data Laporan Pemusnahan<br>Aset</a>
                 </div>
             </div>
         </li>

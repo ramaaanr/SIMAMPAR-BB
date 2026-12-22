@@ -188,3 +188,59 @@ function uploadFotoAman(array $file, string $targetDir, string $relativePrefix):
 
     return ['ok' => true, 'path' => rtrim($relativePrefix, '/') . '/' . $filename, 'error' => null];
 }
+
+/**
+ * Memformat tanggal YYYY-MM-DD (atau datetime) ke format Indonesia: 22 Desember 2026.
+ */
+function tglIndo(?string $tanggal): string
+{
+    if ($tanggal === null || trim($tanggal) === '') {
+        return '-';
+    }
+    $datePart = substr(trim($tanggal), 0, 10);
+    $dt = DateTime::createFromFormat('Y-m-d', $datePart);
+    if (!$dt || $dt->format('Y-m-d') !== $datePart) {
+        return (string) $tanggal;
+    }
+    $bulan = [
+        1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    ];
+    return $dt->format('j') . ' ' . $bulan[(int) $dt->format('n')] . ' ' . $dt->format('Y');
+}
+
+/**
+ * Memvalidasi format tanggal tepat Y-m-d.
+ */
+function validasiTanggalYmd(string $tanggal): bool
+{
+    if ($tanggal === '') {
+        return false;
+    }
+    $dt = DateTime::createFromFormat('Y-m-d', $tanggal);
+    return $dt !== false && $dt->format('Y-m-d') === $tanggal;
+}
+
+/**
+ * Memvalidasi rentang tanggal ($dari dan $sampai).
+ * Mengembalikan pesan error string jika tidak valid, atau null jika valid.
+ */
+function validasiRentangTanggal(string $dari, string $sampai, bool $wajib = true): ?string
+{
+    $dari = trim($dari);
+    $sampai = trim($sampai);
+
+    if ($dari === '' && $sampai === '') {
+        return $wajib ? 'Periode tanggal mulai dan tanggal akhir wajib diisi.' : null;
+    }
+    if ($dari === '' || $sampai === '') {
+        return 'Tanggal mulai dan tanggal akhir harus diisi keduanya.';
+    }
+    if (!validasiTanggalYmd($dari) || !validasiTanggalYmd($sampai)) {
+        return 'Format tanggal tidak valid. Gunakan format YYYY-MM-DD.';
+    }
+    if ($dari > $sampai) {
+        return 'Tanggal mulai tidak boleh lebih besar daripada tanggal akhir.';
+    }
+    return null;
+}
