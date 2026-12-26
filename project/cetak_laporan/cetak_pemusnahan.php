@@ -87,7 +87,6 @@ $labelStatus = $statusFilter === 'semua'
     : ucwords(str_replace('_', ' ', $statusFilter));
 
 catatAktivitas("Mencetak Laporan Pemusnahan Aset ($labelPeriode, Status: $statusFilter)");
-$namaPencetak = $userInfo['nama'] ?? ($_SESSION['nama'] ?? 'Pengguna');
 $totalKolom = $tampilkanKolomStatus ? 13 : 12;
 ?>
 <!DOCTYPE html>
@@ -201,11 +200,6 @@ $totalKolom = $tampilkanKolomStatus ? 13 : 12;
 </div>
 
 <?php include '../template/laporan_ttd.php'; ?>
-
-<div class="print-footer">
-    <span>Dicetak oleh <?php echo e($namaPencetak); ?> pada <?php echo e(tglIndo(date('Y-m-d')) . ' ' . date('H:i')); ?></span>
-    <span>SIMAMPAR-BB</span>
-</div>
 
 <script>
 window.addEventListener('load', function () {

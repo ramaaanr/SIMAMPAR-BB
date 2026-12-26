@@ -18,8 +18,6 @@ if ($errTanggal !== null) {
 $kpi = hitungKpiMaintenance($konek, $dari, $sampai);
 
 catatAktivitas("Mencetak Laporan Ringkasan KPI Maintenance ($dari s.d. $sampai)");
-$userInfo = getUserInfo($konek, (int) $_SESSION['id_user']);
-$namaPencetak = $userInfo['nama'] ?? ($_SESSION['nama'] ?? 'Admin');
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -74,11 +72,6 @@ $namaPencetak = $userInfo['nama'] ?? ($_SESSION['nama'] ?? 'Admin');
 </div>
 
 <?php include '../template/laporan_ttd.php'; ?>
-
-<div class="print-footer">
-    <span>Dicetak oleh <?php echo e($namaPencetak); ?> pada <?php echo e(tglIndo(date('Y-m-d')) . ' ' . date('H:i')); ?></span>
-    <span>SIMAMPAR-BB</span>
-</div>
 
 <script>
 window.addEventListener('load', function () {

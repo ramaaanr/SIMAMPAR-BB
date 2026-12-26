@@ -224,17 +224,6 @@ body.landscape {
     margin-bottom: 2px;
 }
 
-/* Footer Jejak Cetak */
-.print-footer {
-    margin-top: 18px;
-    padding-top: 6px;
-    border-top: 1px dashed #999;
-    font-size: 10px;
-    color: #444;
-    display: flex;
-    justify-content: space-between;
-}
-
 @media print {
     body {
         margin: 0;
