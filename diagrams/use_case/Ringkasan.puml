@@ -1,0 +1,32 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "User" as U
+actor "Admin" as A
+
+rectangle "Sistem Informasi Manajemen Aset, Maintenance\ndan Pemusnahan Aset Rusak" {
+  usecase "Kelola Akses\ndan Akun" as M1
+  usecase "Kelola Data Master" as M2
+  usecase "Kelola Aset" as M3
+  usecase "Kelola Pengajuan\ndan Notifikasi" as M4
+  usecase "Kelola Pemusnahan" as M5
+  usecase "Kelola Maintenance" as M6
+  usecase "Cetak Laporan" as M7
+  usecase "Lihat Dashboard" as M8
+}
+
+U -- M1
+A -- M1
+A -- M2
+A -- M3
+U -- M4
+A -- M4
+U -- M5
+A -- M5
+A -- M6
+U -- M7
+A -- M7
+U -- M8
+A -- M8
+@enduml

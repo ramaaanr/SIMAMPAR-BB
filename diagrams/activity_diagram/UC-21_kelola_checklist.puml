@@ -1,0 +1,56 @@
+@startuml
+title UC-21 — Kelola Checklist Maintenance
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  circle {
+    BackgroundColor black
+    LineColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka Master Checklist;
+
+|system| Sistem
+:Menampilkan daftar checklist berdasarkan jenis inventaris;
+
+|admin| Admin
+:Memilih tindakan pengelolaan checklist;
+
+if (Menambah item checklist?) then (Ya)
+  :Memilih jenis inventaris;
+  :Menuliskan uraian pemeriksaan;
+
+  |system| Sistem
+  :Menambahkan item checklist dengan status Aktif;
+else (Tidak)
+  |admin|
+  :Memilih item checklist;
+  :Memilih status Aktif atau Nonaktif;
+
+  |system| Sistem
+  :Memperbarui status item checklist;
+endif
+
+:Menampilkan daftar checklist terbaru;
+|admin|
+:Melihat item checklist dan statusnya;
+stop
+@enduml

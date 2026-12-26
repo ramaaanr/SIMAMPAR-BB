@@ -1,0 +1,61 @@
+@startuml
+title UC-23 — Isi Checklist Inspeksi
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  circle {
+    BackgroundColor black
+    LineColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Memilih jadwal maintenance yang akan diperiksa;
+
+|system| Sistem
+:Menampilkan checklist untuk barang yang dijadwalkan;
+
+if (Jadwal masih aktif dan barang dapat diperiksa?) then (Ya)
+  |admin|
+  :Memeriksa kondisi setiap item checklist;
+  :Mencatat hasil tiap item;
+  :Mengisi tanggal, hasil keseluruhan, dan catatan inspeksi;
+  :Menyimpan hasil inspeksi;
+
+  |system| Sistem
+  :Mencatat hasil inspeksi;
+  :Menentukan tanggal maintenance berikutnya berdasarkan interval;
+  :Memperbarui jadwal maintenance;
+
+  if (Hasil inspeksi adalah Rusak?) then (Ya)
+    :Menampilkan pilihan tindak lanjut perbaikan atau pemusnahan;
+    |admin|
+    :Memilih tindak lanjut yang diperlukan;
+  else (Tidak)
+    :Menampilkan hasil inspeksi dan jadwal berikutnya;
+    |admin|
+    :Melihat hasil inspeksi;
+  endif
+else (Tidak)
+  :Menampilkan informasi bahwa jadwal atau barang tidak dapat diperiksa;
+  |admin|
+  :Kembali ke daftar jadwal maintenance;
+endif
+stop
+@enduml

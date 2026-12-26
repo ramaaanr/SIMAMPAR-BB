@@ -1,0 +1,14 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "User" as U
+actor "Admin" as A
+
+rectangle "Sistem Informasi Manajemen Aset, Maintenance\ndan Pemusnahan Aset Rusak" {
+  usecase "Lihat Dashboard" as UC31
+}
+
+U -- UC31
+A -- UC31
+@enduml

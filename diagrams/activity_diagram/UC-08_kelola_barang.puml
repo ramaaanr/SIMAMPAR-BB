@@ -1,0 +1,62 @@
+@startuml
+title Kelola Barang
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka daftar barang;
+
+|system| Sistem
+:Menampilkan barang yang masih tercatat;
+
+|admin|
+:Memilih tindakan pengelolaan;
+
+switch (Tindakan?)
+case (Tambah)
+  :Mengisi data barang;
+  |system| Sistem
+  :Menyimpan barang baru;
+  :Menampilkan barang pada daftar;
+case (Ubah)
+  |admin| Admin
+  :Memilih barang dan mengubah datanya;
+  |system| Sistem
+  if (Status barang Dimusnahkan?) then (Ya)
+    :Menampilkan bahwa barang terkunci dan tidak dapat diubah;
+  else (Tidak)
+    :Menyimpan perubahan barang;
+    :Menampilkan data barang terbaru;
+  endif
+case (Hapus)
+  |admin| Admin
+  :Memilih barang yang akan dihapus;
+  |system| Sistem
+  if (Status barang Dimusnahkan?) then (Ya)
+    :Menampilkan bahwa barang tidak dapat dihapus;
+  else (Tidak)
+    :Menghapus barang dari daftar tanpa menghilangkan riwayat aset;
+    :Menonaktifkan jadwal maintenance barang;
+    :Menampilkan konfirmasi penghapusan;
+  endif
+endswitch
+stop
+@enduml

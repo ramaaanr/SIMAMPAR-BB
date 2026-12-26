@@ -1,0 +1,86 @@
+@startuml
+title UC-18 — Persetujuan Berjenjang L1 dan L2
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  circle {
+    BackgroundColor black
+    LineColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|system| Sistem
+start
+:Meneruskan pengajuan kepada Penyetuju L1;
+
+|l1| Penyetuju L1
+:Membuka pengajuan pemusnahan;
+:Meninjau informasi barang, alasan, metode, dan foto;
+:Menentukan keputusan L1;
+
+|system| Sistem
+if (Keputusan L1 disetujui?) then (Ya)
+  :Mencatat persetujuan L1;
+  :Memberi tahu Pengaju dan Penyetuju L2;
+
+  |pengaju| Pengaju
+  :Menerima informasi bahwa pengajuan diteruskan ke L2;
+
+  |system| Sistem
+  :Memastikan Penyetuju L2 berbeda dari Pengaju dan Penyetuju L1;
+  if (Penyetuju L2 yang sesuai tersedia?) then (Ya)
+    |l2| Penyetuju L2
+    :Membuka pengajuan yang telah disetujui L1;
+    :Meninjau pengajuan dan keputusan L1;
+    :Menentukan keputusan L2;
+
+    |system| Sistem
+    if (Keputusan L2 disetujui?) then (Ya)
+      |l2| Penyetuju L2
+      :Mengisi nomor keputusan;
+      |system| Sistem
+      :Mencatat persetujuan L2 dan nomor keputusan;
+      :Mengubah status menjadi Disetujui L2;
+      :Memberi tahu Pengaju bahwa pemusnahan siap dilaksanakan;
+      |pengaju| Pengaju
+      :Menerima informasi persetujuan akhir;
+    else (Tidak)
+      |l2| Penyetuju L2
+      :Menuliskan alasan penolakan;
+      |system| Sistem
+      :Mencatat penolakan L2;
+      :Mengubah status menjadi Ditolak;
+      :Memberi tahu Pengaju beserta alasan penolakan;
+      |pengaju| Pengaju
+      :Menerima informasi penolakan L2;
+    endif
+  else (Tidak)
+    :Menampilkan informasi bahwa Penyetuju L2 yang berbeda belum tersedia;
+  endif
+else (Tidak)
+  |l1| Penyetuju L1
+  :Menuliskan alasan penolakan;
+  |system| Sistem
+  :Mencatat penolakan L1;
+  :Mengubah status menjadi Ditolak;
+  :Memberi tahu Pengaju beserta alasan penolakan;
+  |pengaju| Pengaju
+  :Menerima informasi penolakan L1;
+endif
+stop
+@enduml

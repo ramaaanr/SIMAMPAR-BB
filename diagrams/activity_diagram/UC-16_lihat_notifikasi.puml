@@ -1,0 +1,42 @@
+@startuml
+title Lihat Notifikasi
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|pengguna| Pengguna
+start
+:Membuka menu notifikasi;
+
+|system| Sistem
+if (Peran pengguna Admin?) then (Ya)
+  :Menampilkan notifikasi umur ekonomis aset dan jadwal perbaikan;
+  |admin| Admin
+  :Melihat informasi aset dan perbaikan yang perlu diperhatikan;
+  |system| Sistem
+  :Memperbarui tanda telah dilihat pada notifikasi perbaikan;
+else (Tidak)
+  :Menampilkan pemberitahuan hasil pengajuan milik User;
+  |user| User
+  :Melihat status pengajuan yang disetujui atau ditolak;
+  |system| Sistem
+  :Menandai pemberitahuan pengajuan sebagai telah dilihat;
+endif
+stop
+@enduml

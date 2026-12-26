@@ -1,0 +1,35 @@
+@startuml
+title Lihat Aset Tetap dan Berjalan
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka menu aset tetap dan aset berjalan;
+
+|system| Sistem
+:Menampilkan aset tetap berupa tanah dan bangunan;
+:Menampilkan aset berjalan berupa barang;
+:Menampilkan informasi dan status setiap aset;
+
+|admin|
+:Melihat daftar dan informasi aset;
+stop
+@enduml

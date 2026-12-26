@@ -1,0 +1,54 @@
+@startuml
+title Kelola Akun
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka daftar akun;
+
+|system| Sistem
+:Menampilkan akun pengguna;
+
+|admin|
+:Memilih tindakan pengelolaan akun;
+
+switch (Tindakan?)
+case (Tambah)
+  :Mengisi informasi akun;
+  :Menentukan level Admin/User dan peran approval bila diperlukan;
+  |system| Sistem
+  :Mencatat akun baru;
+  :Menampilkan akun pada daftar;
+case (Ubah)
+  |admin| Admin
+  :Memilih akun dan memperbarui informasi atau perannya;
+  |system| Sistem
+  :Menyimpan perubahan akun;
+  :Menampilkan informasi akun terbaru;
+case (Hapus)
+  |admin| Admin
+  :Memilih akun yang akan dihapus;
+  |system| Sistem
+  :Menghapus akun terpilih;
+  :Memperbarui daftar akun;
+endswitch
+stop
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+title UC-26 — Lihat KPI Maintenance dan Aset
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  circle {
+    BackgroundColor black
+    LineColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka menu KPI Maintenance dan Aset;
+:Memilih rentang periode laporan;
+
+|system| Sistem
+:Menghitung tingkat kepatuhan jadwal maintenance pada periode;
+:Menghitung rata-rata lama penyelesaian perbaikan pada periode;
+:Menghitung persentase aset aktif dengan kondisi baik saat ini tanpa filter periode;
+:Menyiapkan hasil ketiga indikator KPI;
+:Menampilkan nilai indikator atau keterangan bila data belum tersedia;
+
+|admin|
+:Melihat hasil KPI Maintenance dan Aset;
+stop
+@enduml

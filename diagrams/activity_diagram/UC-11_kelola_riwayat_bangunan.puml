@@ -1,0 +1,54 @@
+@startuml
+title Kelola Riwayat Bangunan
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka riwayat bangunan;
+
+|system| Sistem
+:Menampilkan riwayat bangunan yang tercatat;
+
+|admin|
+:Memilih tindakan pengelolaan;
+
+switch (Tindakan?)
+case (Tambah)
+  :Memilih inventaris bangunan;
+  :Mengisi tanggal, keterangan, biaya, dan foto pekerjaan;
+  |system| Sistem
+  :Menyimpan riwayat bangunan;
+  :Menampilkan riwayat terbaru;
+case (Ubah)
+  |admin| Admin
+  :Memilih riwayat dan memperbarui informasinya;
+  |system| Sistem
+  :Menyimpan perubahan riwayat;
+  :Menampilkan riwayat terbaru;
+case (Hapus)
+  |admin| Admin
+  :Memilih riwayat yang akan dihapus;
+  |system| Sistem
+  :Menghapus catatan riwayat terpilih;
+  :Memperbarui daftar riwayat bangunan;
+endswitch
+stop
+@enduml

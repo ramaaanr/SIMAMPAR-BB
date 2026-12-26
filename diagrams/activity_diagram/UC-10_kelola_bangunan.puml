@@ -1,0 +1,54 @@
+@startuml
+title Kelola Bangunan
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka daftar aset bangunan;
+
+|system| Sistem
+:Menampilkan data bangunan;
+
+|admin|
+:Memilih tindakan pengelolaan;
+
+switch (Tindakan?)
+case (Tambah)
+  :Memilih inventaris bangunan dan mengisi data bangunan;
+  :Menentukan kondisi bangunan;
+  |system| Sistem
+  :Menyimpan data bangunan;
+  :Menampilkan data bangunan terbaru;
+case (Ubah)
+  |admin| Admin
+  :Memilih bangunan dan memperbarui informasinya;
+  |system| Sistem
+  :Menyimpan perubahan data bangunan;
+  :Menampilkan data bangunan terbaru;
+case (Hapus)
+  |admin| Admin
+  :Memilih data bangunan yang akan dihapus;
+  |system| Sistem
+  :Menghapus data bangunan;
+  :Memperbarui daftar aset bangunan;
+endswitch
+stop
+@enduml

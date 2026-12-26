@@ -1,0 +1,51 @@
+@startuml
+title Login dan Logout
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|pengguna| Pengguna (Admin/User)
+start
+:Memilih masuk atau keluar;
+
+switch (Tindakan?)
+case (Masuk)
+  :Memasukkan username dan kata sandi;
+  |system| Sistem
+  :Memeriksa kecocokan akun;
+  if (Akun sesuai?) then (Ya)
+    if (Pengguna Admin?) then (Ya)
+      :Menampilkan dashboard Admin;
+    else (Tidak)
+      :Menampilkan dashboard User;
+    endif
+  else (Tidak)
+    :Menampilkan informasi bahwa login gagal;
+    |pengguna| Pengguna
+    :Memperbaiki username atau kata sandi;
+  endif
+case (Keluar)
+  |pengguna| Pengguna
+  :Memilih menu keluar;
+  |system| Sistem
+  :Mengakhiri sesi pengguna;
+  :Menampilkan halaman awal;
+endswitch
+stop
+@enduml

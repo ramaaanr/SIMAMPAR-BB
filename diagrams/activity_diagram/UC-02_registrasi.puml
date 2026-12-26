@@ -1,0 +1,44 @@
+@startuml
+title Registrasi
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|pengguna| Calon User
+start
+:Membuka halaman registrasi;
+:Mengisi data pendaftaran;
+:Mengirim pendaftaran;
+
+|system| Sistem
+:Memeriksa kelengkapan dan kesesuaian data pendaftaran;
+:Memeriksa ketersediaan username;
+
+if (Data pendaftaran dapat diterima?) then (Ya)
+  :Membuat akun dengan peran User;
+  :Menampilkan pemberitahuan registrasi berhasil;
+  |pengguna| Calon User
+  :Melanjutkan ke halaman login;
+else (Tidak)
+  :Menampilkan informasi data pendaftaran belum sesuai;
+  |pengguna| Calon User
+  :Memperbaiki data pendaftaran atau membatalkan;
+endif
+stop
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "User" as U
+actor "Admin Penyetuju\nLevel 1" as L1
+actor "Admin Penyetuju\nLevel 2" as L2
+
+rectangle "Sistem Informasi Manajemen Aset, Maintenance\ndan Pemusnahan Aset Rusak" {
+  usecase "Ajukan\nPemusnahan" as UC17
+  usecase "Persetujuan\nBerjenjang" as UC18
+  usecase "Laksanakan\nPemusnahan" as UC19
+  usecase "Cetak\nBerita Acara" as UC20
+}
+
+U -- UC17
+U -- UC20
+UC17 -- L1
+UC17 -- L2
+UC18 -- L1
+UC18 -- L2
+UC19 -- L1
+UC19 -- L2
+UC20 -- L1
+UC20 -- L2
+@enduml

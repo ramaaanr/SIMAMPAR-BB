@@ -1,0 +1,48 @@
+@startuml
+title UC-19 — Laksanakan Pemusnahan
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  circle {
+    BackgroundColor black
+    LineColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka pengajuan yang telah disetujui L2;
+:Menentukan tanggal dan metode pelaksanaan;
+:Melampirkan foto bukti pemusnahan;
+:Mencatat pelaksanaan pemusnahan;
+
+|system| Sistem
+if (Pengajuan sudah disetujui L2?) then (Ya)
+  :Menerbitkan nomor Berita Acara;
+  :Mengubah status barang menjadi Dimusnahkan;
+  :Menonaktifkan jadwal maintenance barang tersebut;
+  :Menyimpan dokumentasi pelaksanaan;
+  :Memberi tahu Pengaju bahwa pemusnahan telah dilaksanakan;
+
+  |admin|
+  :Melihat konfirmasi dan nomor Berita Acara;
+else (Tidak)
+  :Menampilkan informasi bahwa pengajuan belum siap dilaksanakan;
+endif
+stop
+@enduml

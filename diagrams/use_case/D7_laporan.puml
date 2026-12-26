@@ -1,0 +1,21 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "User" as U
+actor "Admin" as A
+
+rectangle "Sistem Informasi Manajemen Aset, Maintenance\ndan Pemusnahan Aset Rusak" {
+  usecase "Cetak Laporan Aset\ndan Inventaris" as UC27
+  usecase "Cetak KIR" as UC28
+  usecase "Cetak Laporan Pengajuan,\nPerbaikan, dan Pemusnahan" as UC29
+  usecase "Cetak Laporan\nMaintenance dan KPI" as UC30
+}
+
+A -- UC27
+A -- UC28
+U -- UC28
+A -- UC29
+U -- UC29
+A -- UC30
+@enduml

@@ -1,0 +1,55 @@
+@startuml
+title Ajukan Pemusnahan
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  circle {
+    BackgroundColor black
+    LineColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|pengaju| Pengaju (Admin/User)
+start
+:Membuka menu pemusnahan;
+
+|system| Sistem
+:Menampilkan barang yang dapat diajukan;
+
+|pengaju|
+:Memilih barang yang akan diajukan;
+:Menentukan alasan dan metode pemusnahan;
+:Melampirkan foto kondisi barang;
+:Mengirim pengajuan;
+
+|system| Sistem
+:Memeriksa kelayakan barang dan pengajuan pemusnahan yang masih berjalan;
+
+if (Barang memenuhi syarat pemusnahan?) then (Ya)
+  :Mencatat pengajuan sebagai Menunggu Persetujuan L1;
+  :Meneruskan pengajuan kepada Penyetuju L1;
+  :Memberi tahu Penyetuju L1 tentang pengajuan baru;
+  |pengaju|
+  :Melihat konfirmasi pengajuan berhasil dikirim;
+else (Tidak)
+  :Menampilkan informasi bahwa barang belum dapat diajukan;
+  |pengaju|
+  :Memilih barang lain atau membatalkan pengajuan;
+endif
+stop
+@enduml

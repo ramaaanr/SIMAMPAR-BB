@@ -1,0 +1,45 @@
+@startuml
+title UC-24 — Lihat Riwayat Inspeksi
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  circle {
+    BackgroundColor black
+    LineColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka menu Riwayat Inspeksi;
+
+|system| Sistem
+:Mengumpulkan catatan inspeksi yang pernah dilakukan;
+:Menampilkan tanggal, barang, kegiatan, petugas, hasil, dan catatan;
+
+if (Riwayat inspeksi tersedia?) then (Ya)
+  |admin|
+  :Melihat riwayat dan hasil inspeksi;
+else (Tidak)
+  |system|
+  :Menampilkan informasi bahwa belum ada riwayat inspeksi;
+  |admin|
+  :Kembali ke menu maintenance;
+endif
+stop
+@enduml

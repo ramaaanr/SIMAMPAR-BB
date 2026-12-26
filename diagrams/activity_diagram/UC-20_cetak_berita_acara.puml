@@ -1,0 +1,48 @@
+@startuml
+title UC-20 — Cetak Berita Acara Pemusnahan
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  circle {
+    BackgroundColor black
+    LineColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|peminta| Peminta (Admin/Pengaju/Penyetuju)
+start
+:Memilih pengajuan pemusnahan yang telah selesai;
+:Meminta Berita Acara;
+
+|system| Sistem
+:Memastikan Berita Acara tersedia dan peminta berhak melihatnya;
+
+if (Berita Acara dapat diberikan?) then (Ya)
+  :Mengumpulkan informasi aset dan pelaksanaan;
+  :Menyertakan nomor Berita Acara dan nomor keputusan;
+  :Menyertakan informasi Pengaju serta Penyetuju L1 dan L2;
+  :Menyertakan foto dokumentasi;
+  :Menyusun dokumen Berita Acara;
+
+  |peminta|
+  :Membuka, mengunduh, atau mencetak Berita Acara;
+else (Tidak)
+  :Menampilkan informasi bahwa Berita Acara belum tersedia atau tidak dapat diakses;
+endif
+stop
+@enduml

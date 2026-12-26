@@ -1,0 +1,54 @@
+@startuml
+title Kelola Tanah
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka daftar aset tanah;
+
+|system| Sistem
+:Menampilkan data tanah;
+
+|admin|
+:Memilih tindakan pengelolaan;
+
+switch (Tindakan?)
+case (Tambah)
+  :Memilih inventaris tanah dan mengisi data kepemilikan serta aset;
+  :Melampirkan dokumen tanah;
+  |system| Sistem
+  :Menyimpan data tanah;
+  :Menampilkan data tanah terbaru;
+case (Ubah)
+  |admin| Admin
+  :Memilih data tanah dan memperbarui informasinya;
+  |system| Sistem
+  :Menyimpan perubahan data tanah;
+  :Menampilkan data tanah terbaru;
+case (Hapus)
+  |admin| Admin
+  :Memilih data tanah yang akan dihapus;
+  |system| Sistem
+  :Menghapus data tanah beserta dokumen terkait;
+  :Memperbarui daftar aset tanah;
+endswitch
+stop
+@enduml

@@ -1,0 +1,63 @@
+@startuml
+title Kelola Perbaikan Aset
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka daftar perbaikan aset;
+
+|system| Sistem
+:Menampilkan data perbaikan dan status waktunya;
+
+|admin|
+:Memilih tindakan pengelolaan;
+
+switch (Tindakan?)
+case (Tambah)
+  :Memilih unit barang dan mengisi data perbaikan;
+  |system| Sistem
+  if (Unit barang masih tercatat dan belum dimusnahkan?) then (Ya)
+    :Menyimpan data perbaikan untuk unit barang;
+    :Menampilkan perbaikan pada daftar;
+  else (Tidak)
+    :Menampilkan informasi bahwa unit barang tidak dapat dipilih;
+  endif
+case (Ubah)
+  |admin| Admin
+  :Memilih data perbaikan dan memperbarui informasinya;
+  |system| Sistem
+  :Menyimpan perubahan data perbaikan;
+  :Menampilkan data terbaru;
+case (Perbarui waktu)
+  |admin| Admin
+  :Memilih perbaikan yang waktunya akan diperbarui;
+  |system| Sistem
+  :Memperbarui periode perbaikan;
+  :Menampilkan periode perbaikan terbaru;
+case (Hapus)
+  |admin| Admin
+  :Memilih data perbaikan yang akan dihapus;
+  |system| Sistem
+  :Menghapus catatan perbaikan;
+  :Memperbarui daftar perbaikan aset;
+endswitch
+stop
+@enduml

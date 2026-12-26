@@ -1,0 +1,55 @@
+@startuml
+title UC-25 — Terima Reminder Maintenance
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  circle {
+    BackgroundColor black
+    LineColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|pengguna| Pengguna (Admin/User)
+start
+:Membuka dashboard;
+
+|system| Sistem
+:Memeriksa jadwal maintenance yang mendekati tanggal pelaksanaan atau sudah jatuh tempo;
+
+if (Ada jadwal yang perlu diingatkan?) then (Ya)
+  if (Jadwal jatuh tempo hari ini atau sudah terlambat?) then (Ya)
+    :Menyiapkan pengingat jatuh tempo atau keterlambatan;
+  else (Tidak)
+    if (Jadwal jatuh tempo besok?) then (Ya)
+      :Menyiapkan pengingat H-1;
+    else (Tidak)
+      :Menyiapkan pengingat menjelang jadwal (H-7 sampai H-2);
+    endif
+  endif
+
+  :Memastikan pengingat untuk jadwal yang sama tidak dikirim berulang;
+  :Mengirim notifikasi reminder kepada pengguna;
+  :Menampilkan reminder pada dashboard;
+else (Tidak)
+  :Tidak ada reminder maintenance untuk ditampilkan;
+endif
+
+|pengguna|
+:Melihat informasi jadwal maintenance;
+stop
+@enduml

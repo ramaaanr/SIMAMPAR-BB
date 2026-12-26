@@ -1,0 +1,39 @@
+@startuml
+title Ajukan Pengajuan
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|user| User
+start
+:Membuka formulir pengajuan;
+:Memilih jenis pengajuan dan jenis aset;
+:Mengisi deskripsi pengajuan;
+:Melampirkan foto bila diperlukan;
+:Mengirim pengajuan;
+
+|system| Sistem
+:Mencatat pengajuan dengan status Menunggu;
+:Menampilkan konfirmasi pengajuan berhasil;
+:Menampilkan riwayat pengajuan beserta statusnya;
+
+|user| User
+:Melihat status pengajuan;
+stop
+@enduml

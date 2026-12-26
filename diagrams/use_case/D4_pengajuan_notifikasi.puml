@@ -1,0 +1,18 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "User" as U
+actor "Admin" as A
+
+rectangle "Sistem Informasi Manajemen Aset, Maintenance\ndan Pemusnahan Aset Rusak" {
+  usecase "Ajukan Pengajuan" as UC14
+  usecase "Kelola Pengajuan" as UC15
+  usecase "Lihat Notifikasi" as UC16
+}
+
+U -- UC14
+A -- UC15
+U -- UC16
+A -- UC16
+@enduml

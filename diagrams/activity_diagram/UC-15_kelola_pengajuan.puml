@@ -1,0 +1,60 @@
+@startuml
+title Kelola Pengajuan
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka daftar pengajuan;
+
+|system| Sistem
+:Menampilkan pengajuan beserta status dan pemohonnya;
+
+|admin|
+:Memilih pengajuan dan tindakan;
+
+switch (Tindakan?)
+case (Setujui atau tolak)
+  |system| Sistem
+  if (Status pengajuan masih Menunggu?) then (Ya)
+    |admin| Admin
+    :Memilih Setujui atau Tolak;
+    |system| Sistem
+    if (Disetujui?) then (Ya)
+      :Mengubah status menjadi Disetujui;
+    else (Tidak)
+      :Mengubah status menjadi Ditolak;
+    endif
+    :Memberi tahu User tentang perubahan status;
+    |admin| Admin
+    :Melihat status terbaru;
+  else (Tidak)
+    :Menampilkan bahwa pengajuan sudah diproses;
+  endif
+case (Hapus)
+  |admin| Admin
+  :Memilih pengajuan yang akan dihapus;
+  |system| Sistem
+  :Menghapus pengajuan;
+  :Memberi tahu User bahwa pengajuannya dihapus;
+  :Memperbarui daftar pengajuan;
+endswitch
+stop
+@enduml

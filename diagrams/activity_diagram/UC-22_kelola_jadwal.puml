@@ -1,0 +1,64 @@
+@startuml
+title UC-22 — Kelola Jadwal Maintenance
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  circle {
+    BackgroundColor black
+    LineColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka menu Jadwal Maintenance;
+
+|system| Sistem
+:Menampilkan daftar jadwal maintenance;
+
+|admin| Admin
+:Memilih tindakan pengelolaan jadwal;
+
+if (Menambah jadwal?) then (Ya)
+  :Memilih barang yang akan dijadwalkan;
+  :Mengisi nama kegiatan dan interval;
+  :Menentukan tanggal berikutnya;
+  :Menentukan penanggung jawab;
+
+  |system| Sistem
+  :Memastikan barang masih dapat dijadwalkan;
+  if (Barang dapat dijadwalkan?) then (Ya)
+    :Menyimpan jadwal dengan status Aktif;
+    :Menampilkan konfirmasi jadwal berhasil dibuat;
+  else (Tidak)
+    :Menampilkan informasi bahwa barang tidak dapat dijadwalkan;
+  endif
+else (Tidak)
+  |admin|
+  :Memilih jadwal yang akan diubah;
+  :Memilih Aktifkan atau Nonaktifkan;
+
+  |system| Sistem
+  :Memperbarui status jadwal;
+  :Menampilkan konfirmasi perubahan jadwal;
+endif
+
+|admin|
+:Melihat daftar jadwal terbaru;
+stop
+@enduml
