@@ -1,0 +1,48 @@
+@startuml
+title Cetak KIR
+
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+  partition {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|system| Sistem
+start
+:Menampilkan pilihan akses KIR sesuai pengguna;
+if (Pengguna adalah Admin?) then (Ya)
+  |admin| Admin
+  :Membuka menu KIR;
+  :Memilih lokasi ruangan;
+  |system| Sistem
+  :Mengambil barang Aktif pada lokasi yang dipilih;
+else (Tidak)
+  |user| User
+  :Membuka menu KIR milik sendiri;
+  |system| Sistem
+  :Menggunakan lokasi yang terdaftar pada akun User;
+  :Mengambil barang Aktif pada lokasi tersebut;
+endif
+:Menyusun Kartu Inventaris Ruangan beserta informasi aset dan pejabat penandatangan;
+:Menampilkan KIR dalam format siap cetak;
+stop
+@enduml

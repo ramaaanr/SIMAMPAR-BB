@@ -1,0 +1,101 @@
+[
+  {
+    "uc": "UC-04",
+    "name": "kelola_divisi",
+    "title": "Kelola Divisi",
+    "puml_file": "UC-04_kelola_divisi.puml",
+    "png_file": "UC-04_kelola_divisi.png",
+    "puml_ok": true,
+    "png_ok": true,
+    "puml_size": 1324,
+    "png_size": 24112
+  },
+  {
+    "uc": "UC-05",
+    "name": "kelola_pejabat",
+    "title": "Kelola Pejabat",
+    "puml_file": "UC-05_kelola_pejabat.puml",
+    "png_file": "UC-05_kelola_pejabat.png",
+    "puml_ok": true,
+    "png_ok": true,
+    "puml_size": 1823,
+    "png_size": 33558
+  },
+  {
+    "uc": "UC-06",
+    "name": "kelola_lokasi",
+    "title": "Kelola Lokasi",
+    "puml_file": "UC-06_kelola_lokasi.puml",
+    "png_file": "UC-06_kelola_lokasi.png",
+    "puml_ok": true,
+    "png_ok": true,
+    "puml_size": 1532,
+    "png_size": 28251
+  },
+  {
+    "uc": "UC-07",
+    "name": "kelola_kode_inventaris",
+    "title": "Kelola Kode Inventaris",
+    "puml_file": "UC-07_kelola_kode_inventaris.puml",
+    "png_file": "UC-07_kelola_kode_inventaris.png",
+    "puml_ok": true,
+    "png_ok": true,
+    "puml_size": 1822,
+    "png_size": 33624
+  },
+  {
+    "uc": "UC-27",
+    "name": "cetak_laporan_aset_inventaris",
+    "title": "Cetak Laporan Aset dan Inventaris",
+    "puml_file": "UC-27_cetak_laporan_aset_inventaris.puml",
+    "png_file": "UC-27_cetak_laporan_aset_inventaris.png",
+    "puml_ok": true,
+    "png_ok": true,
+    "puml_size": 1558,
+    "png_size": 25812
+  },
+  {
+    "uc": "UC-28",
+    "name": "cetak_kir",
+    "title": "Cetak KIR",
+    "puml_file": "UC-28_cetak_kir.puml",
+    "png_file": "UC-28_cetak_kir.png",
+    "puml_ok": true,
+    "png_ok": true,
+    "puml_size": 999,
+    "png_size": 16950
+  },
+  {
+    "uc": "UC-29",
+    "name": "cetak_laporan_pengajuan_perbaikan_pemusnahan",
+    "title": "Cetak Laporan Pengajuan, Perbaikan, dan Pemusnahan",
+    "puml_file": "UC-29_cetak_laporan_pengajuan_perbaikan_pemusnahan.puml",
+    "png_file": "UC-29_cetak_laporan_pengajuan_perbaikan_pemusnahan.png",
+    "puml_ok": true,
+    "png_ok": true,
+    "puml_size": 1913,
+    "png_size": 34999
+  },
+  {
+    "uc": "UC-30",
+    "name": "cetak_laporan_maintenance_kpi",
+    "title": "Cetak Laporan Maintenance dan KPI",
+    "puml_file": "UC-30_cetak_laporan_maintenance_kpi.puml",
+    "png_file": "UC-30_cetak_laporan_maintenance_kpi.png",
+    "puml_ok": true,
+    "png_ok": true,
+    "puml_size": 1825,
+    "png_size": 33543
+  },
+  {
+    "uc": "UC-31",
+    "name": "lihat_dashboard",
+    "title": "Lihat Dashboard",
+    "puml_file": "UC-31_lihat_dashboard.puml",
+    "png_file": "UC-31_lihat_dashboard.png",
+    "puml_ok": true,
+    "png_ok": true,
+    "puml_size": 1308,
+    "png_size": 20574
+  }
+]

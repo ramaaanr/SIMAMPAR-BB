@@ -1,0 +1,72 @@
+@startuml
+title Cetak Laporan Pengajuan, Perbaikan, dan Pemusnahan
+
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+  partition {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|system| Sistem
+start
+if (Pemohon adalah Admin?) then (Ya)
+  |admin| Admin
+  :Memilih laporan Pengajuan, Perbaikan, atau Pemusnahan;
+  |system| Sistem
+  switch (Jenis laporan?)
+  case (Pengajuan)
+    :Menyiapkan seluruh pengajuan beserta statusnya;
+  case (Perbaikan)
+    |admin| Admin
+    :Memilih laporan perbaikan dengan atau tanpa rentang tanggal;
+    |system| Sistem
+    :Menyiapkan data perbaikan sesuai rentang tanggal bila diisi;
+  case (Pemusnahan)
+    |admin| Admin
+    :Memilih rentang tanggal dan status pemusnahan;
+    |system| Sistem
+    :Menyiapkan data pemusnahan seluruh pengaju sesuai filter;
+    :Merekap jumlah data berdasarkan status dan total harga perolehan;
+  endswitch
+else (Bukan Admin)
+  if (Pemohon adalah Penyetuju L1 atau L2?) then (Ya)
+    |approver| Penyetuju L1/L2
+    :Memilih laporan Pemusnahan;
+    |system| Sistem
+    :Menyiapkan data pemusnahan seluruh pengaju sesuai filter;
+    :Merekap jumlah data berdasarkan status dan total harga perolehan;
+  else (User)
+    |user| User
+    :Memilih laporan Pengajuan atau Pemusnahan;
+    |system| Sistem
+    switch (Jenis laporan?)
+    case (Pengajuan)
+      :Menyiapkan pengajuan milik User beserta statusnya;
+    case (Pemusnahan)
+      :Menyiapkan pemusnahan yang diajukan User sesuai filter;
+      :Merekap data pemusnahan yang dapat dilihat User;
+    endswitch
+  endif
+endif
+:Menampilkan laporan dalam format siap cetak;
+stop
+@enduml

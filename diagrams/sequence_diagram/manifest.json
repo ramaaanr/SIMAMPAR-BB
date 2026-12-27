@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "input": "D:\\Work\\SIMAMPAR-BB\\diagrams\\sequence_diagram\\UC-25_terima_reminder_maintenance.md",
+  "outputDir": "D:\\Work\\SIMAMPAR-BB\\diagrams\\sequence_diagram",
+  "total": 1,
+  "rendered": 1,
+  "failed": 0,
+  "diagrams": [
+    {
+      "index": 1,
+      "title": "Sequence Diagram — Terima Reminder Maintenance",
+      "line": 3,
+      "status": "rendered",
+      "file": "D:\\Work\\SIMAMPAR-BB\\diagrams\\sequence_diagram\\uc-25-terima-reminder-maintenance-001-sequence-diagram-terima-reminder-maintenance.png"
+    }
+  ],
+  "generatedAt": "2026-12-27T12:32:48.821Z",
+  "settings": {
+    "format": "png",
+    "theme": "default",
+    "background": "white",
+    "scale": 2
+  }
+}

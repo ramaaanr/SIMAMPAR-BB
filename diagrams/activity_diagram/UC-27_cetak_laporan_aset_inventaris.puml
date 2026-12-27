@@ -1,0 +1,61 @@
+@startuml
+title Cetak Laporan Aset dan Inventaris
+
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+  partition {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka menu Laporan;
+:Memilih jenis laporan aset atau inventaris;
+|system| Sistem
+switch (Jenis laporan?)
+case (Buku Induk Inventaris)
+  :Menyiapkan buku induk seluruh barang inventaris;
+case (Barang Inventaris di atas atau sama dengan Rp2.500.000)
+  :Menyiapkan laporan barang aktif dengan nilai perolehan minimal Rp2.500.000;
+case (Barang di bawah Rp2.500.000)
+  :Menyiapkan laporan barang aktif dengan nilai perolehan di bawah Rp2.500.000;
+case (Barang Aktif)
+  :Menyiapkan daftar barang berstatus Aktif;
+case (Barang Non Aktif)
+  :Menyiapkan daftar barang berstatus Non Aktif;
+case (Tanah)
+  :Menyiapkan laporan aset tanah;
+case (Bangunan)
+  :Menyiapkan laporan aset bangunan;
+case (Riwayat Bangunan)
+  :Menyiapkan riwayat renovasi bangunan;
+case (Aset Tetap)
+  :Menyiapkan laporan tanah dan bangunan;
+case (Aset Berjalan)
+  :Menyiapkan laporan barang beserta sisa umur ekonomis;
+endswitch
+:Menyusun laporan dengan informasi aset dan pejabat penandatangan;
+:Menampilkan laporan dalam format siap cetak;
+|admin| Admin
+:Mencetak laporan bila diperlukan;
+stop
+@enduml

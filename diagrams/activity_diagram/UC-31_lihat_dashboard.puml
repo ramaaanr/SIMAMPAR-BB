@@ -1,0 +1,52 @@
+@startuml
+title Lihat Dashboard
+
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+  partition {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|system| Sistem
+start
+if (Pengguna adalah Admin?) then (Ya)
+  |admin| Admin
+  :Membuka Dashboard Admin;
+  |system| Sistem
+  :Memeriksa jadwal maintenance aktif yang mendekati atau melewati jatuh tempo;
+  :Menyiapkan reminder maintenance tanpa mengulang pengingat yang sama;
+  :Menyiapkan notifikasi umur aset dan jadwal perbaikan;
+  :Menyiapkan ringkasan barang, tanah, dan bangunan;
+  :Menyiapkan riwayat aktivitas terbaru;
+else (User)
+  |user| User
+  :Membuka Dashboard User;
+  |system| Sistem
+  :Memeriksa jadwal maintenance aktif yang mendekati atau melewati jatuh tempo;
+  :Menyiapkan reminder maintenance tanpa mengulang pengingat yang sama;
+  :Menyiapkan notifikasi pengajuan yang disetujui atau ditolak;
+  :Menyiapkan ringkasan barang, tanah, dan bangunan;
+  :Menyiapkan riwayat aktivitas User;
+endif
+:Menampilkan Dashboard sesuai jenis pengguna;
+stop
+@enduml

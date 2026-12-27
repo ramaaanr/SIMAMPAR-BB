@@ -1,0 +1,68 @@
+@startuml
+title Cetak Laporan Maintenance dan KPI
+
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+  partition {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka menu Laporan Maintenance;
+:Memilih jenis laporan;
+|system| Sistem
+switch (Jenis laporan?)
+case (Jadwal Maintenance)
+  |admin| Admin
+  :Memilih status Semua, Terlambat, H-7, atau Terjadwal;
+  |system| Sistem
+  :Menyiapkan jadwal aktif sesuai status pilihan;
+case (Realisasi Inspeksi)
+  |admin| Admin
+  :Mengisi tanggal awal dan tanggal akhir;
+  |system| Sistem
+  :Memeriksa rentang periode;
+  if (Rentang periode lengkap dan benar?) then (Ya)
+    :Menyiapkan hasil inspeksi dan ketepatan pelaksanaan;
+    :Menampilkan temuan checklist dengan kondisi selain Baik;
+  else (Tidak)
+    :Menampilkan pemberitahuan bahwa rentang periode perlu diperbaiki;
+  endif
+case (Ringkasan KPI)
+  |admin| Admin
+  :Mengisi tanggal awal dan tanggal akhir;
+  |system| Sistem
+  :Memeriksa rentang periode;
+  if (Rentang periode lengkap dan benar?) then (Ya)
+    :Menghitung Kepatuhan Jadwal untuk periode tersebut;
+    :Menghitung Rata-rata Lama Perbaikan yang selesai pada periode tersebut;
+    :Menghitung Persentase Aset Baik berdasarkan kondisi terkini aset aktif, bukan periode laporan;
+  else (Tidak)
+    :Menampilkan pemberitahuan bahwa rentang periode perlu diperbaiki;
+  endif
+endswitch
+:Menampilkan laporan siap cetak atau pemberitahuan perbaikan periode;
+|admin| Admin
+:Mencetak laporan bila laporan berhasil disiapkan;
+stop
+@enduml

@@ -1,0 +1,81 @@
+@startuml
+title Kelola Kode Inventaris
+
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+  partition {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka menu Kode Inventaris;
+|system| Sistem
+:Menampilkan daftar kode inventaris;
+|admin| Admin
+:Memilih tindakan pengelolaan;
+|system| Sistem
+switch (Tindakan yang dipilih?)
+case (Lihat)
+  :Menampilkan daftar kode inventaris;
+case (Tambah)
+  |admin| Admin
+  :Mengisi kode dan nama inventaris;
+  :Memilih kategori Barang, Tanah, atau Bangunan;
+  |system| Sistem
+  :Menyimpan kode inventaris baru;
+  if (Penyimpanan berhasil?) then (Ya)
+    :Menampilkan pemberitahuan berhasil;
+  else (Tidak)
+    :Menampilkan pemberitahuan gagal;
+  endif
+case (Ubah)
+  |admin| Admin
+  :Memilih kode inventaris;
+  :Mengubah kode, nama, atau kategori;
+  |system| Sistem
+  :Menyimpan perubahan kode inventaris;
+  if (Pembaruan berhasil?) then (Ya)
+    :Menampilkan pemberitahuan berhasil;
+  else (Tidak)
+    :Menampilkan pemberitahuan gagal;
+  endif
+case (Hapus)
+  |admin| Admin
+  :Memilih kode inventaris yang akan dihapus;
+  |system| Sistem
+  :Memeriksa data kode inventaris;
+  if (Data ditemukan?) then (Ya)
+    :Menghapus kode inventaris;
+    if (Penghapusan berhasil?) then (Ya)
+      :Menampilkan pemberitahuan berhasil;
+    else (Tidak)
+      :Menampilkan pemberitahuan gagal;
+    endif
+  else (Tidak)
+    :Memberi tahu bahwa data tidak ditemukan;
+  endif
+endswitch
+|admin| Admin
+:Melihat hasil pengelolaan kode inventaris;
+stop
+@enduml

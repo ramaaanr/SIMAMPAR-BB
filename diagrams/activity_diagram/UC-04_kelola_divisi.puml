@@ -1,0 +1,67 @@
+@startuml
+title Kelola Divisi
+
+<style>
+document {
+  BackgroundColor white
+}
+activityDiagram {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+  arrow {
+    LineColor black
+    FontColor black
+  }
+  diamond {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+  partition {
+    BackgroundColor white
+    LineColor black
+    FontColor black
+  }
+}
+</style>
+
+|admin| Admin
+start
+:Membuka menu Divisi;
+|system| Sistem
+:Menampilkan daftar divisi;
+|admin| Admin
+:Memilih tindakan pengelolaan;
+|system| Sistem
+switch (Tindakan yang dipilih?)
+case (Lihat)
+  :Menampilkan daftar divisi;
+case (Tambah)
+  |admin| Admin
+  :Mengisi nama divisi;
+  |system| Sistem
+  :Menyimpan divisi baru;
+  if (Penyimpanan berhasil?) then (Ya)
+    :Menampilkan pemberitahuan berhasil;
+  else (Tidak)
+    :Menampilkan pemberitahuan gagal;
+  endif
+case (Ubah)
+  |admin| Admin
+  :Memilih divisi dan mengubah namanya;
+  :Menyimpan perubahan;
+  |system| Sistem
+  :Memperbarui nama divisi;
+  :Menampilkan pemberitahuan perubahan;
+case (Hapus)
+  |admin| Admin
+  :Memilih divisi yang akan dihapus;
+  |system| Sistem
+  :Menghapus divisi yang dipilih;
+  :Menampilkan pemberitahuan penghapusan;
+endswitch
+|admin| Admin
+:Melihat hasil pengelolaan divisi;
+stop
+@enduml
